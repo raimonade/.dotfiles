@@ -8,8 +8,11 @@ already holds, so a raw fetch returns 401/403. Go through Executor instead.
 
 ## Surface — the `executor` MCP server
 
-Executor 2 is reached only over MCP (HTTP, `http://127.0.0.1:4790/mcp` in the
-Claude, Pi and Cursor configs). The Executor 1 CLI (`executor tools …`,
+Executor 2 is reached only over MCP, via the stdio server `executor mcp` (the
+Claude and Pi configs run `/home/rk/.local/bin/executor mcp`). It talks to the
+supervised daemon (`sh.executor.daemon.service`, 127.0.0.1:4789), which
+rejects raw HTTP `/mcp` without a bearer token, so do not point clients at it.
+The Executor 1 CLI (`executor tools …`,
 `executor call`, `executor web`) no longer exists; do not use it. The server
 exposes `skills`, `search`, `describe`, `call`, `execute` and `resume`:
 

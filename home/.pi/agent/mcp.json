@@ -4,7 +4,10 @@
       "url": "http://127.0.0.1:29979/mcp"
     },
     "executor": {
-      "url": "http://127.0.0.1:4790/mcp"
+      "command": "/home/rk/.local/bin/executor",
+      "args": [
+        "mcp"
+      ]
     },
     "computer": {
       "command": "cua-driver",
