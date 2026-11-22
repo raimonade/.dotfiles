@@ -97,10 +97,9 @@ test("automatic compaction steers the continuation into the retried agent turn",
 	}
 });
 
-// Pi clears manual compaction state only after every session_compact handler settles, and rejects
-// prompts until then ("Cannot submit a prompt while compaction is in progress"). A slower handler
-// after ours keeps the session busy past a zero-delay timer.
-test("manual compaction sends the continuation only once the session is idle", async () => {
+// Manual compaction leaves the next step to whoever asked for it. Pi also rejects prompts until every
+// session_compact handler settles ("Cannot submit a prompt while compaction is in progress").
+test("manual compaction sends no continuation", async () => {
 	const cwd = await mkdtemp(join(tmpdir(), "pi-continue-after-compaction-"));
 
 	try {
@@ -112,13 +111,9 @@ test("manual compaction sends the continuation only once the session is idle", a
 		const loaded = await discoverAndLoadExtensions([extensionPath], cwd, join(cwd, ".agent"));
 		assert.deepEqual(loaded.errors, []);
 
-		let compactionInProgress = true;
-		const sends: Array<{ readonly idleAtSend: boolean; readonly content: string }> = [];
+		const sent: unknown[] = [];
 		loaded.runtime.sendUserMessage = (content) => {
-			if (typeof content !== "string") {
-				throw new Error("Continue after compaction test received unexpected image content");
-			}
-			sends.push({ idleAtSend: !compactionInProgress, content });
+			sent.push(content);
 		};
 
 		const runner = new ExtensionRunner(
@@ -131,7 +126,7 @@ test("manual compaction sends the continuation only once the session is idle", a
 		runner.bindCore(loaded.runtime, {
 			getModel: () => undefined,
 			getScopedModels: () => [],
-			isIdle: () => !compactionInProgress,
+			isIdle: () => true,
 			isProjectTrusted: () => true,
 			getSignal: () => undefined,
 			abort: () => undefined,
@@ -149,15 +144,9 @@ test("manual compaction sends the continuation only once the session is idle", a
 			reason: "manual",
 			willRetry: false,
 		});
-		await sleep(150);
-		assert.deepEqual(sends, [], "no prompt may be submitted while compaction is still in progress");
+		await sleep(100);
 
-		compactionInProgress = false;
-		await sleep(150);
-
-		assert.equal(sends.length, 1);
-		assert.equal(sends[0]?.idleAtSend, true);
-		assert.match(sends[0]?.content ?? "", /Resume the existing task/);
+		assert.deepEqual(sent, []);
 	} finally {
 		await rm(cwd, { recursive: true, force: true });
 	}
