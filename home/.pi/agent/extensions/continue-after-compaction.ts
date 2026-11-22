@@ -24,27 +24,49 @@ Before continuing:
 5. Immediately perform the next unfinished step. Do not stop after the recap and do not ask the user to repeat prior context unless the session data is genuinely unavailable or ambiguous.`;
 };
 
+// Pi clears manual compaction state only after every `session_compact` handler settles and rejects
+// prompts until then, so a manual continuation waits for idle instead of one event-loop turn.
+// shortcut: polling, because extensions get no compaction-end event; switch if Pi adds one.
+const MANUAL_IDLE_POLL_MS = 25;
+const MANUAL_IDLE_WAIT_LIMIT_MS = 60_000;
+
 /**
  * Automatically resumes work after every successful Pi compaction.
  *
- * The continuation is deferred by one event-loop turn so manual compaction can
- * finish reconnecting the agent runtime before a new prompt begins. During an
- * active automatic-compaction recovery, it is delivered as steering so the
- * continuation is read before the retried agent performs more work.
+ * After automatic compaction the continuation is delivered as steering on the next event-loop
+ * turn, so the retried agent reads it before doing more work. After manual compaction (`/compact`,
+ * RPC) it is sent once the session is idle; a session still busy after the wait limit is left
+ * alone rather than interrupted.
  */
 export default function continueAfterCompaction(pi: ExtensionAPI): void {
 	const pendingTimers = new Set<ReturnType<typeof setTimeout>>();
+
+	const schedule = (delayMs: number, run: () => void): void => {
+		const timer = setTimeout(() => {
+			pendingTimers.delete(timer);
+			run();
+		}, delayMs);
+		pendingTimers.add(timer);
+	};
 
 	pi.on("session_compact", (event, ctx) => {
 		const sessionFile = ctx.sessionManager.getSessionFile();
 		const prompt = buildContinuationPrompt(sessionFile, event.compactionEntry.id);
 
-		const timer = setTimeout(() => {
-			pendingTimers.delete(timer);
-			pi.sendUserMessage(prompt, { deliverAs: "steer" });
-		}, 0);
+		if (event.reason !== "manual") {
+			schedule(0, () => pi.sendUserMessage(prompt, { deliverAs: "steer" }));
+			return;
+		}
 
-		pendingTimers.add(timer);
+		const deadline = Date.now() + MANUAL_IDLE_WAIT_LIMIT_MS;
+		const sendWhenIdle = (): void => {
+			if (ctx.isIdle()) {
+				pi.sendUserMessage(prompt, { deliverAs: "steer" });
+			} else if (Date.now() < deadline) {
+				schedule(MANUAL_IDLE_POLL_MS, sendWhenIdle);
+			}
+		};
+		schedule(0, sendWhenIdle);
 	});
 
 	pi.on("session_shutdown", () => {
