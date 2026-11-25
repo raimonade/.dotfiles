@@ -1,9 +1,9 @@
 [Unit]
-Description=Fast-forward main checkouts every 3 hours (each pull triggers a full TraceDecay re-index)
+Description=Fast-forward main checkouts daily (each pull triggers a full TraceDecay re-index)
 
 [Timer]
 OnBootSec=5min
-OnUnitActiveSec=3h
+OnUnitActiveSec=24h
 Persistent=true
 
 [Install]
