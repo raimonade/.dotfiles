@@ -1115,6 +1115,41 @@ __adopt_absolute_repo_links() {
         sed -n 's/.*existing target is not owned by stow: //p')
 }
 
+# Antigravity (agy CLI, app, IDE) reads global skills from these real
+# directories, not from ~/.agents/skills alone (the app ignores it). Keep one
+# absolute symlink per shared skill and drop links whose skill was removed;
+# real directories (skills made with /learn) are left alone.
+readonly ANTIGRAVITY_SKILL_DIRS=(.gemini/config/skills .gemini/antigravity-cli/skills)
+
+__link_antigravity_skills() {
+    local source_dir="${HOME}/.agents/skills" rel dir skill link name added=0 removed=0
+
+    [[ -d "$source_dir" ]] || return 0
+
+    for rel in "${ANTIGRAVITY_SKILL_DIRS[@]}"; do
+        dir="${HOME}/${rel}"
+        mkdir -p "$dir"
+
+        for link in "$dir"/*; do
+            [[ -L "$link" && ! -e "$link" && "$(readlink "$link")" == "${source_dir}/"* ]] || continue
+            rm "$link"
+            removed=$((removed + 1))
+        done
+
+        for skill in "$source_dir"/*/; do
+            skill="${skill%/}"
+            [[ -f "${skill}/SKILL.md" ]] || continue
+            name="$(basename "$skill")"
+            link="${dir}/${name}"
+            [[ -e "$link" || -L "$link" ]] && continue
+            ln -s "${source_dir}/${name}" "$link"
+            added=$((added + 1))
+        done
+    done
+
+    __print_success "Antigravity skills synced (${added} added, ${removed} removed)"
+}
+
 __stow_dotfiles() {
 
     if ! __command_exists stow; then
@@ -1143,6 +1178,7 @@ __stow_dotfiles() {
         __print_success "Dotfiles stowed successfully"
         __seed_claude_user_files
         __merge_private_claude_settings
+        __link_antigravity_skills
     else
         __print_error "Failed to stow dotfiles"
         return 1

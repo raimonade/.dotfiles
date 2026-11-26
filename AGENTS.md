@@ -98,7 +98,7 @@ are doing it, keep it short):
 - Private helpers: prefix `__` (e.g., `__git.default_branch`)
 - VCS: Git worktrees for normal project flow
 - Pi extensions: TypeScript, npm workspaces under `home/.pi/`
-- Shared skills: canonical under `home/.agents/skills/`; Pi discovers that tree directly; Claude and Cursor get thin symlinks under `home/.claude/skills/` and `home/.cursor/skills/`
+- Shared skills: canonical under `home/.agents/skills/`; Pi discovers that tree directly; Claude and Cursor get thin symlinks under `home/.claude/skills/` and `home/.cursor/skills/`; `dot stow` links each shared skill into Antigravity's `~/.gemini/config/skills/` and `~/.gemini/antigravity-cli/skills/` (real dirs, outside the repo)
 
 ## ANTI-PATTERNS
 
