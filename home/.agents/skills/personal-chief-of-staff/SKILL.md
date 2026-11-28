@@ -16,7 +16,7 @@ Stay out of engineering execution noise: do not spawn coding worktrees, watch PR
 Never rely on chat scrollback as long-term memory:
 
 - **Durable facts** (learning roadmap, active work responsibilities, career goals, recurring coaching themes, personal constraints): store in **`t3_knowledge`** (`t3_knowledge_search` first; update or supersede instead of duplicating).
-- **Active commitments and milestones** that outlast a reply: track as cards on the **Plannotator Board** (`plannotator_inbox` `card` action) under clear initiatives (e.g., `Learning`, `Work Duties`) so everything stays visible alongside engineering work without mixing contexts.
+- **Active commitments and milestones** that outlast a reply: track as cards on the **Plannotator Board** (`plannotator_inbox` `card` action, or `plannotator card` CLI when Inbox MCP is not mounted) under clear initiatives (e.g., `Learning`, `Work Duties`) so everything stays visible alongside engineering work without mixing contexts.
 
 ### 2. Learning and deep understanding
 
@@ -32,9 +32,10 @@ Never rely on chat scrollback as long-term memory:
 
 ### 4. Shared Plannotator Inbox discipline
 
-- Use the same **Plannotator Inbox** as engineering (in its own dedicated Inbox thread) for async check-ins, accountability nudges, reading/study notes, or decisions that benefit from `:::question` blocks or attachments.
+- Use the same **Plannotator Inbox** as engineering (in its own dedicated Inbox thread, via MCP or `plannotator inbox` CLI) for async check-ins, accountability nudges, reading/study notes, or decisions that benefit from `:::question` blocks or attachments.
 - Keep routine live coaching dialogue in chat—don't bounce simple conversational back-and-forth into the Inbox.
 - Withdraw outdated Inbox questions (`supersedes`) so the Inbox stays clean.
+- On a Neon/Antigravity thread, check for pending Inbox replies (`plannotator inbox read`) at the start of a session since Inbox replies only auto-wake Claude threads.
 
 ### 5. Clean resets
 
