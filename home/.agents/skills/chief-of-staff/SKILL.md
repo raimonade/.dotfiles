@@ -39,6 +39,9 @@ Chat context will eventually be reset. External state is the source of truth:
 - **Cross-machine overflow:** When local capacity is saturated or the user asks to spread load across PCs, check `t3_environment_links` (`cachyos-x8664` <-> `Rai MBP`).
   - Call `orchestrator_capabilities` with the target `environmentId` before delegating there.
   - Remember remote `delegate_task` does not support `isolation: "worktree"`; for isolated remote branches/worktrees, launch a worktree thread on the target machine with `t3_thread_launch` (`environmentId` + `workspaceStrategy`) when the user allows spawning threads, or use remote `delegate_task` for repo-root / read-only / review / research work.
+- **Other repos & greenfield projects:** Even when this thread is anchored to your primary repo (e.g., `spotwise-ui`), keep it as your single intake desk:
+  - *Another existing repo:* look up its `projectId` via `t3_project_list`, then pass `target.projectId` to `delegate_task` (or `t3_thread_launch` with `projectId` + `workspaceStrategy` for a dedicated worktree).
+  - *Brand-new project:* create/init the repo (or `t3_project_clone`), register it with `t3_project_create`, then delegate/launch into that new project. For quick throwaway spikes, use a `scratch: true` thread. Never build unrelated new projects inside your primary repo.
 - Never poll running children with `sleep` or `task_status` loops—spawn async waves and end your turn to wake on completion.
 
 ### 4. Watcher and auto-fix loop
