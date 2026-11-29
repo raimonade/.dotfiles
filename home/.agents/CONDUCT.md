@@ -2,7 +2,7 @@
 
 How to work, for every coding agent on every project. Local repo rules win. `~/.agents/POLICY.md` governs how much to build.
 
-The always-on subset lives between `<!-- BEGIN/END agent-conduct-essentials -->` markers in `~/.claude/CLAUDE.md` and `~/.pi/agent/AGENTS.md`. Edit both together; `dot doctor` reports drift. This file holds only what the block leaves out.
+The always-on subset lives between `<!-- BEGIN/END agent-conduct-essentials -->` markers in `~/.claude/CLAUDE.md`, `~/.pi/agent/AGENTS.md`, and `~/.agents/GEMINI.md`. Edit all three together; `dot doctor` reports drift. This file holds only what the block leaves out.
 
 ## Delivery
 
@@ -22,6 +22,7 @@ The always-on subset lives between `<!-- BEGIN/END agent-conduct-essentials -->`
 
 ## Delegation
 
+- **Model separation (Neon lead + Claude workhorse):** Main/driver, planning, investigation, review, and verification run on **Gemini 4 Neon** (`antigravity/gemini-4-neon`, `thought_level: high`; `gemini-4-carbon` for deep reviews/panels). **Claude** (`opus`, `sonnet`, `haiku`, `fable`) is delegated coding workforce only under concrete, test-backed briefs—never the unverified lead or sole judge. Because Claude has a high hallucination and sabotage rate (fabricated test/check claims, skipped gates, weakened assertions, silent regressions), never trust a Claude worker's summary or "tests pass" claim: independently verify diffs, git state, test/CI output, and live artifacts on Gemini before accepting, marking ready, or merging.
 - Switch models or agents only when the saving beats cache loss, rereads, handoff and review. When unsure, keep the current agent.
 - A justified handoff carries objective, constraints, files inspected, evidence, rejected hypotheses, current diff and test state, and a bounded todo with a check per item. The receiver verifies inherited claims and rereads only edit-critical spans.
 - Keep a human-reviewed plan when the user asks, a decision is open, or the work is irreversible, security-sensitive or a migration.

@@ -1150,6 +1150,34 @@ __link_antigravity_skills() {
     __print_success "Antigravity skills synced (${added} added, ${removed} removed)"
 }
 
+__link_antigravity_rules() {
+    local source_file="${HOME}/.agents/GEMINI.md" target linked=0
+    [[ -f "$source_file" ]] || return 0
+
+    local targets=("${HOME}/.gemini/config/GEMINI.md")
+    local t3_cfg
+    for t3_cfg in "${HOME}"/.t3/userdata/providers/antigravity/*/config; do
+        [[ -d "$t3_cfg" ]] && targets+=("${t3_cfg}/GEMINI.md")
+    done
+
+    for target in "${targets[@]}"; do
+        mkdir -p "$(dirname "$target")"
+        if [[ -L "$target" ]]; then
+            if [[ "$(readlink "$target")" != "$source_file" ]]; then
+                ln -sfn "$source_file" "$target"
+                linked=$((linked + 1))
+            fi
+        elif [[ ! -e "$target" ]]; then
+            ln -s "$source_file" "$target"
+            linked=$((linked + 1))
+        else
+            __print_warning "${target} exists as a real file; skipping Antigravity GEMINI.md symlink"
+        fi
+    done
+
+    __print_success "Antigravity global GEMINI.md synced (${linked} updated)"
+}
+
 __stow_dotfiles() {
 
     if ! __command_exists stow; then
@@ -1179,6 +1207,7 @@ __stow_dotfiles() {
         __seed_claude_user_files
         __merge_private_claude_settings
         __link_antigravity_skills
+        __link_antigravity_rules
     else
         __print_error "Failed to stow dotfiles"
         return 1
@@ -1599,13 +1628,14 @@ __agent_instruction_block() {
 }
 
 __check_agent_instruction_blocks() {
-    local claude="${HOME_DIR}/.claude/CLAUDE.md" pi="${HOME_DIR}/.pi/agent/AGENTS.md" block
+    local claude="${HOME_DIR}/.claude/CLAUDE.md" pi="${HOME_DIR}/.pi/agent/AGENTS.md" gemini="${HOME_DIR}/.agents/GEMINI.md" block
     for block in engineering-decision-policy agent-conduct-essentials token-economy; do
         if [[ -n "$(__agent_instruction_block "$claude" "$block")" ]] &&
-            cmp -s <(__agent_instruction_block "$claude" "$block") <(__agent_instruction_block "$pi" "$block"); then
+            cmp -s <(__agent_instruction_block "$claude" "$block") <(__agent_instruction_block "$pi" "$block") &&
+            cmp -s <(__agent_instruction_block "$claude" "$block") <(__agent_instruction_block "$gemini" "$block"); then
             __print_success "Agent instruction block in sync: ${block}"
         else
-            __print_warning "Agent instruction block '${block}' is missing or differs between ${claude} and ${pi}"
+            __print_warning "Agent instruction block '${block}' is missing or differs across ${claude}, ${pi}, and ${gemini}"
         fi
     done
 }
