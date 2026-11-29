@@ -9,11 +9,16 @@
 # passes straight through via exec. Children inherit HEAVY_SLOT_HELD, so the `vp` that
 # `pnpm check:affected` spawns does not queue behind its own parent.
 #
-#   heavy-slot status          who holds each slot
-#   heavy-slot run CMD...      run any command inside a slot (e.g. a direct `node scripts/...`)
+# A vitest run of 1-3 explicit test files (`vp test run a.test.ts`, `pnpm --dir D exec vp test run
+# a.test.ts`) peaks well under 1 GB, so it takes a slot from a separate light pool instead of waiting
+# minutes behind whole-workspace typechecks.
 #
-# Env: HEAVY_SLOTS (default 2), HEAVY_SLOT_MIN_FREE_GB (default 6; a second concurrent job also
-# waits until this much memory is available), HEAVY_SLOT=off to bypass.
+#   heavy-slot status          who holds each slot
+#   heavy-slot run CMD...      run any command inside a heavy slot (e.g. a direct `node scripts/...`)
+#
+# Env: HEAVY_SLOTS (default 2), HEAVY_SLOT_MIN_FREE_GB (default 6; a second concurrent heavy job also
+# waits until this much memory is available), HEAVY_SLOT_LIGHT_SLOTS (default 4),
+# HEAVY_SLOT_LIGHT_MIN_FREE_GB (default 2; the same gate for the light pool), HEAVY_SLOT=off to bypass.
 use strict;
 use warnings;
 use Cwd qw(abs_path getcwd);
@@ -24,8 +29,14 @@ use JSON::PP ();
 
 my $tool = basename($0);
 my $script = abs_path($0);
-my $slot_count = positive_number('HEAVY_SLOTS', 2);
-my $min_free_bytes = positive_number('HEAVY_SLOT_MIN_FREE_GB', 6) * 2**30;
+my %HEAVY_POOL = (
+    name => 'heavy', file_prefix => 'slot', count => int(positive_number('HEAVY_SLOTS', 2)),
+    min_free_bytes => positive_number('HEAVY_SLOT_MIN_FREE_GB', 6) * 2**30,
+);
+my %LIGHT_POOL = (
+    name => 'light', file_prefix => 'light-slot', count => int(positive_number('HEAVY_SLOT_LIGHT_SLOTS', 4)),
+    min_free_bytes => positive_number('HEAVY_SLOT_LIGHT_MIN_FREE_GB', 2) * 2**30,
+);
 my $slot_dir = ($ENV{XDG_STATE_HOME} || "$ENV{HOME}/.local/state") . '/heavy-slot';
 
 my $HEAVY_TOKEN = qr/^(?:check|typecheck|test|lint|build|tsc|vitest|knip|playwright)(?::\S*)?$|^(?:repo|static|quality):/;
@@ -42,10 +53,57 @@ sub is_heavy {
     return (grep { /$HEAVY_TOKEN/ } @_) && !(grep { /$LONG_RUNNING_TOKEN/ } @_);
 }
 
-# A package script that takes the project's own slot (Spotwise: scripts/lib/heavy-check-slot.mjs via
-# with-heavy-slot, check-affected or test-related) must not also queue here. Resolves the script
-# `pnpm [--filter X | --dir D | -C D] [run] NAME` would run and reads its body.
-my $REPO_SLOT_SCRIPT = qr/with-heavy-slot|heavy-check-slot|check-affected\.mjs|test-related\.mjs/;
+# `vp test [run] FILES` or `vitest [run] FILES`, reached directly or through `pnpm [flags] [exec]`,
+# naming 1-3 explicit test files and nothing else. Any other positional (a directory, a name filter,
+# the value of `--project X`) could select the whole suite, so it keeps the run in the heavy pool.
+# A pnpm script such as `pnpm test a.test.ts` is never light: pnpm can drop the path and run all.
+my $TEST_FILE = qr/\.(?:test|spec)\.[cm]?[jt]sx?$/;
+my $MAX_LIGHT_TEST_FILES = 3;
+
+sub is_light_test {
+    my @args = @_;
+    my $runs_vp = $tool eq 'vp';
+    if ($tool eq 'pnpm') {
+        my $filters = 0;
+        while (@args && $args[0] =~ /^-/) {
+            my $flag = shift @args;
+            # Recursive or multi-package runs fan the same test files out across packages.
+            return 0 if $flag =~ /^(?:-r|--recursive|--workspace-root|-w)$/;
+            my $filter = $flag =~ /^(?:--filter|-F)$/ ? shift(@args) // ''
+                : $flag =~ /^--filter=(.*)$/ ? $1 : undef;
+            if (defined $filter) {
+                return 0 if ++$filters > 1 || $filter =~ /\*|\.\.\./;
+                next;
+            }
+            shift @args if $flag =~ /^(?:--dir|-C)$/;
+        }
+        shift @args if @args && $args[0] eq 'exec';
+        $runs_vp = @args && $args[0] eq 'vp' && shift @args;
+    }
+    my $runner = shift(@args) // return 0;
+    return 0 unless $runner eq 'vitest' || ($runner eq 'test' && $runs_vp);
+    shift @args if @args && $args[0] eq 'run';
+    my @positionals = grep { !/^-/ } @args;
+    return @positionals >= 1 && @positionals <= $MAX_LIGHT_TEST_FILES && !(grep { !/$TEST_FILE/ } @positionals);
+}
+
+# A package script that takes the project's own slot (Spotwise branches before #6402:
+# scripts/lib/heavy-check-slot.mjs) must not also queue here. Resolves the script
+# `pnpm [--filter X | --dir D | -C D] [run] NAME` would run and checks that its body, or a
+# `node FILE` it runs, uses that slot. Spotwise main no longer has one, so its `check:affected` and
+# `test:related` queue here like any other heavy job.
+my $REPO_SLOT_MARKER = qr/with-heavy-slot|heavy-check-slot/;
+
+sub script_takes_repo_slot {
+    my ($dir, $body) = @_;
+    return 1 if $body =~ $REPO_SLOT_MARKER;
+    for my $entry ($body =~ /\bnode\s+(?:--\S+\s+)*(\S+\.[cm]?js)\b/g) {
+        open my $handle, '<', "$dir/$entry" or next;
+        local $/;
+        return 1 if (<$handle> // '') =~ $REPO_SLOT_MARKER;
+    }
+    return 0;
+}
 
 sub read_scripts {
     my ($dir) = @_;
@@ -111,7 +169,7 @@ sub runs_repo_slotted_script {
     return 0 unless @packages;
     for my $dir (@packages) {
         my $body = read_scripts($dir)->{$name} // return 0;
-        return 0 unless $body =~ $REPO_SLOT_SCRIPT;
+        return 0 unless script_takes_repo_slot($dir, $body);
     }
     return 1;
 }
@@ -126,37 +184,50 @@ sub real_tool {
     die "heavy-slot: no '$tool' on PATH besides the heavy-slot shim\n";
 }
 
-sub available_bytes {
-    if ($^O eq 'darwin') {
-        chomp(my $free_percent = `/usr/sbin/sysctl -n kern.memorystatus_level 2>/dev/null`);
-        chomp(my $total = `/usr/sbin/sysctl -n hw.memsize 2>/dev/null`);
-        return $free_percent =~ /^\d+$/ && $total =~ /^\d+$/ ? $total * $free_percent / 100 : undef;
+# macOS: free + speculative + purgeable pages from vm_stat, the memory a new job gets without paging
+# anything out. kern.memorystatus_level reported 10-16 GiB "free" while swap was 92% full and vm_stat
+# showed 0.1-0.6 GiB free. Inactive pages are left out because on macOS they are largely anonymous
+# memory that must be compressed or swapped before reuse.
+sub vm_stat_available_bytes {
+    my ($report) = @_;
+    my ($page_size) = $report =~ /page size of (\d+) bytes/ or return undef;
+    my $pages = 0;
+    for my $field ('free', 'speculative', 'purgeable') {
+        my ($count) = $report =~ /^Pages $field:\s+(\d+)\.?$/m or return undef;
+        $pages += $count;
     }
+    return $pages * $page_size;
+}
+
+sub available_bytes {
+    return vm_stat_available_bytes(scalar `/usr/bin/vm_stat 2>/dev/null` // '') if $^O eq 'darwin';
     open my $meminfo, '<', '/proc/meminfo' or return undef;
     while (<$meminfo>) { return $1 * 1024 if /^MemAvailable:\s+(\d+) kB/ }
     return undef;
 }
 
-sub slot_path { "$slot_dir/slot-$_[0]" }
+sub slot_path { my ($pool, $index) = @_; "$slot_dir/$pool->{file_prefix}-$index" }
 
 sub open_slot {
-    my ($index) = @_;
-    sysopen(my $handle, slot_path($index), O_RDWR | O_CREAT) or die "heavy-slot: open ${\ slot_path($index)}: $!\n";
+    my $path = slot_path(@_);
+    sysopen(my $handle, $path, O_RDWR | O_CREAT) or die "heavy-slot: open $path: $!\n";
     return $handle;
 }
 
 sub holder_of {
-    open my $handle, '<', slot_path($_[0]) or return 'unknown';
+    open my $handle, '<', slot_path(@_) or return 'unknown';
     my $line = <$handle> // 'unknown';
     chomp $line;
     return $line;
 }
 
-# Returns the held slot handle, or undef when every slot is busy or memory is too low to add a job.
+# Returns the held slot handle, or undef when every slot in the pool is busy or memory is too low to
+# add a job to it.
 sub try_acquire {
+    my ($pool) = @_;
     my ($held, $busy) = (undef, 0);
-    for my $index (1 .. int($slot_count)) {
-        my $handle = open_slot($index);
+    for my $index (1 .. $pool->{count}) {
+        my $handle = open_slot($pool, $index);
         if (!$held && flock($handle, LOCK_EX | LOCK_NB)) {
             $held = $handle;
         } elsif (!flock($handle, LOCK_SH | LOCK_NB)) {
@@ -166,27 +237,29 @@ sub try_acquire {
     return undef unless $held;
     # The memory gate only ever delays a second concurrent job; a lone job always runs.
     my $available = available_bytes();
-    return undef if $busy > 0 && defined $available && $available < $min_free_bytes;
+    return undef if $busy > 0 && defined $available && $available < $pool->{min_free_bytes};
     return $held;
 }
 
 sub describe_wait {
-    my @holders = map { holder_of($_) } grep {
-        my $handle = open_slot($_);
+    my ($pool) = @_;
+    my @holders = map { holder_of($pool, $_) } grep {
+        my $handle = open_slot($pool, $_);
         !flock($handle, LOCK_SH | LOCK_NB);
-    } 1 .. int($slot_count);
+    } 1 .. $pool->{count};
     my $available = available_bytes();
     my $free = defined $available ? sprintf('%.1f GiB free', $available / 2**30) : 'free memory unknown';
-    return sprintf("heavy-slot: waiting for a heavy-job slot (%d/%d busy, %s; HEAVY_SLOT=off bypasses)\n%s",
-        scalar @holders, int($slot_count), $free, join('', map { "  held by $_\n" } @holders));
+    return sprintf("heavy-slot: waiting for a %s-job slot (%d/%d busy, %s; HEAVY_SLOT=off bypasses)\n%s",
+        $pool->{name}, scalar @holders, $pool->{count}, $free, join('', map { "  held by $_\n" } @holders));
 }
 
 sub acquire {
+    my ($pool) = @_;
     make_path($slot_dir);
     my $waited_since = time;
     my $next_note = 0;
     while (1) {
-        my $handle = try_acquire();
+        my $handle = try_acquire($pool);
         if ($handle) {
             truncate($handle, 0);
             syswrite($handle, sprintf("pid %d since %s in %s: %s\n", $$, scalar localtime, getcwd(), join(' ', $tool, @ARGV)));
@@ -194,7 +267,7 @@ sub acquire {
             return $handle;
         }
         if (time >= $next_note) {
-            print STDERR describe_wait();
+            print STDERR describe_wait($pool);
             $next_note = time + 60;
         }
         sleep 2;
@@ -202,8 +275,8 @@ sub acquire {
 }
 
 sub run_in_slot {
-    my ($command, @arguments) = @_;
-    my $slot = acquire();
+    my ($pool, $command, @arguments) = @_;
+    my $slot = acquire($pool);
     $ENV{HEAVY_SLOT_HELD} = $$;
     my $child = fork() // die "heavy-slot: fork: $!\n";
     if ($child == 0) {
@@ -216,28 +289,36 @@ sub run_in_slot {
     exit($status & 127 ? 128 + ($status & 127) : $status >> 8);
 }
 
-if ($tool eq 'heavy-slot') {
-    my $command = shift @ARGV // '';
-    if ($command eq 'status') {
-        make_path($slot_dir);
-        for my $index (1 .. int($slot_count)) {
-            my $handle = open_slot($index);
-            printf "slot %d: %s\n", $index, flock($handle, LOCK_SH | LOCK_NB) ? 'free' : holder_of($index);
+sub main {
+    if ($tool eq 'heavy-slot') {
+        my $command = shift @ARGV // '';
+        if ($command eq 'status') {
+            make_path($slot_dir);
+            for my $pool (\%HEAVY_POOL, \%LIGHT_POOL) {
+                for my $index (1 .. $pool->{count}) {
+                    my $handle = open_slot($pool, $index);
+                    printf "%s slot %d: %s\n", $pool->{name}, $index,
+                        flock($handle, LOCK_SH | LOCK_NB) ? 'free' : holder_of($pool, $index);
+                }
+            }
+            exit 0;
         }
-        exit 0;
+        if ($command eq 'run' && @ARGV) {
+            $tool = shift @ARGV;
+            run_in_slot(\%HEAVY_POOL, $tool, @ARGV);
+        }
+        die "usage: heavy-slot status | heavy-slot run CMD [ARGS...]\n";
     }
-    if ($command eq 'run' && @ARGV) {
-        $tool = shift @ARGV;
-        run_in_slot($tool, @ARGV);
+
+    my $real = real_tool();
+    # A repo-owned slot (a project's own heavy-check slot script) already bounds this run: queueing
+    # here too made a pre-push lint wait minutes behind other worktrees' full checks.
+    if (($ENV{HEAVY_SLOT} // '') eq 'off' || $ENV{HEAVY_SLOT_HELD} || ($ENV{SPOTWISE_HEAVY_CHECK_SLOT_HELD} // '') eq '1'
+        || !is_heavy(@ARGV) || runs_repo_slotted_script(@ARGV)) {
+        exec { $real } $tool, @ARGV or die "heavy-slot: exec $real: $!\n";
     }
-    die "usage: heavy-slot status | heavy-slot run CMD [ARGS...]\n";
+    run_in_slot(is_light_test(@ARGV) ? \%LIGHT_POOL : \%HEAVY_POOL, $real, @ARGV);
 }
 
-my $real = real_tool();
-# A repo-owned slot (a project's own heavy-check slot script) already bounds this run: queueing
-# here too made a pre-push lint wait minutes behind other worktrees' full checks.
-if (($ENV{HEAVY_SLOT} // '') eq 'off' || $ENV{HEAVY_SLOT_HELD} || ($ENV{SPOTWISE_HEAVY_CHECK_SLOT_HELD} // '') eq '1'
-    || !is_heavy(@ARGV) || runs_repo_slotted_script(@ARGV)) {
-    exec { $real } $tool, @ARGV or die "heavy-slot: exec $real: $!\n";
-}
-run_in_slot($real, @ARGV);
+# Loaded with `do` (tests), only the subs are defined.
+main() unless caller;
