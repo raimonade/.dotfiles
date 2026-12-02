@@ -46,11 +46,7 @@ missing or pre-failing checks in the brief.
 
 ## 2. Start the reviewer
 
-Default reviewer is **Gemini 4 Neon** (`antigravity/gemini-4-neon`), aligned
-with global Neon-lead review rules. Use **Claude Opus** at high effort only when
-the user explicitly asks for an Opus review or a second-opinion pass, and never
-let Claude act as the sole judge of its own changes.
-
+Choose a strong independent reviewer model (or the model the user requested).
 In T3, call `orchestrator_capabilities` and validate the reviewer target and
 options against it. Do not hardcode an unvalidated ID. Record provider, model,
 and effort only if exposed. Use `delegate_task` every round (`role: "review"`,
