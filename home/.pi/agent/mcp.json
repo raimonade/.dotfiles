@@ -13,7 +13,10 @@
       "command": "cua-driver",
       "args": [
         "mcp"
-      ]
+      ],
+      "env": {
+        "CUA_DRIVER_RS_ENABLE_WAYLAND": "1"
+      }
     },
     "tracedecay": {
       "command": "tracedecay",
