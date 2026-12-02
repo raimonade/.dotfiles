@@ -4,13 +4,14 @@ On-demand detail for `~/.claude/CLAUDE.md`.
 
 ## Effort
 
-Sessions run at **medium** (`effortLevel` in `~/.claude/settings.json`). Raise to high for hard debugging, research or long unattended runs; xhigh/max only after a high-value task failed at high. A "don't overthink" line in a prompt does not reduce thinking; lower the effort instead.
+Standalone Claude sessions run at **medium** (`effortLevel` in `~/.claude/settings.json`). Delegated Claude workers follow the effort configured by the parent or `pstack/models.md`. Raise to high for hard debugging, research or long unattended runs; xhigh/max only after a high-value task failed at high. A "don't overthink" line in a prompt does not reduce thinking; lower the effort instead.
 
 ## Subagents
 
+- When running as a delegated child, do the work yourself and start no subagents unless the brief asks.
 - Subagents don't inherit context (forks do). For cohesive work, keep it in the main loop or let one subagent own discovery through verification.
 - A brief is self-contained: goal, constraints, evidence, ownership, acceptance criteria. Ask for back: summary, files changed, checks run, blockers, assumptions. Inspect the output before presenting it as final.
-- Browser/UI verification → `browser-verify` agent (Sonnet); judgement stays in the main loop.
+- Browser/UI verification → `browser-verify` agent; judgement stays in the main loop.
 
 ## TraceDecay fallbacks
 

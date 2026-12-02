@@ -1,32 +1,6 @@
 # DOTFILES
 
-**Generated:** 2026-06-22T00:00:00Z
-**Commit:** upstream-sync
-
 macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Herdr + Fish + Zed + Git worktrees + pi. Workflow follows dmmulroy upstream with Zed substituted for Neovim.
-
-## PRIORITY CHECK — REX CONFIG API AUDIT (WEEKLY)
-
-**Last audit: 2026-11-21**
-
-At the start of every session, compare this date with today. If it is **7 or
-more days old**, do this audit **before** the user's task (tell the user you
-are doing it, keep it short):
-
-1. Check whether Rex now offers settings in a file or Lua API instead of
-   macOS defaults: read https://www.superlogical.com/rex/docs/llms.txt (new
-   pages under Customize/References), `customize/config.md`,
-   `reference/lua.md`, and search
-   `https://www.superlogical.com/rex/docs/search.json?q=settings` (also
-   `theme`, `font`).
-2. Diff the app's settings keys against `home/.config/rex/macos-defaults.conf`:
-   `strings "/Applications/Rex Beta.app/Contents/MacOS/Rex" | grep '^Workspace\.' | sort -u`
-   Flag renamed/removed keys we write, and new keys that map to Ghostty options.
-3. If a file/Lua API now exists: migrate `macos-defaults.conf` and the theme
-   import into it, and remove `__apply_rex_app_settings`/`__import_rex_theme`
-   from `dot`. If only keys changed: update `macos-defaults.conf`.
-4. Update **Last audit** above to today's date (even if nothing changed) and
-   mention the result to the user.
 
 ## STRUCTURE
 
@@ -34,7 +8,7 @@ are doing it, keep it short):
 .dotfiles/
 ├── dot                 # CLI: init/update/doctor/stow/package (bash)
 ├── home/.agents/       # Shared agent policy and canonical skills
-│   └── skills/         # Skills discovered by Pi, Claude, Cursor, and other agents
+│   └── skills/         # Skills discovered by Pi, Claude, Cursor, and Antigravity/Gemini
 ├── home/.claude/       # Stowed to ~/.claude/
 │   ├── agents/         # Subagents: browser-verify, impeccable-*
 │   ├── commands/       # Harness-specific slash commands
@@ -156,3 +130,5 @@ wtr <directory>       # Upstream: remove worktree and delete branch
 - Starship `command_timeout = 2000` because some node shims are slow
 - `secrets.fish` is gitignored — contains env tokens for work services
 - `.pi/agent/*` mostly gitignored; extensions and customization files are selectively unignored, while generated Pi skill links stay untracked
+- Global agent instructions (`home/.claude/CLAUDE.md`, `home/.pi/agent/AGENTS.md`, `home/.agents/GEMINI.md`) share five marked blocks verified by `dot doctor`. `~/.claude/CLAUDE.md` is a copied file (not a symlink) so Claude/TraceDecay writes do not dirty the repo; after editing `home/.claude/CLAUDE.md`, copy it to `~/.claude/CLAUDE.md` and run `dot doctor`.
+- Periodic Rex config API check: inspect `strings "/Applications/Rex.app/Contents/MacOS/Rex" | grep '^Workspace\.' | sort -u` against `home/.config/rex/macos-defaults.conf` when updating Rex.

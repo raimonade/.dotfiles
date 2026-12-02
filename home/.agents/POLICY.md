@@ -1,8 +1,8 @@
 # Engineering decision policy
 
-Applies to every coding agent (Claude, Pi, Cursor, …) on every
+Applies to every coding agent (Gemini, Claude, Pi, Cursor, …) on every
 project and language, and overrides personal habit. **Local repo rules win**
-(`AGENTS.md` / `CLAUDE.md` / `.cursor/rules`).
+(`AGENTS.md` / `CLAUDE.md` / `GEMINI.md` / `.cursor/rules`).
 
 **Optimize for the smallest _correct_ solution, not the smallest-looking diff.**
 Minimality is a review lens applied _after_ correctness, safety, and existing

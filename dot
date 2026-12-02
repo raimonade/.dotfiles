@@ -1621,15 +1621,15 @@ cmd_update() {
     __update_pi
 }
 
-# The always-on instruction blocks are duplicated by hand in the Claude and Pi
-# entry files. Prints the named block so the two copies can be compared.
+# The always-on instruction blocks are duplicated across the Claude, Pi, and
+# Gemini entry files. Prints the named block so all copies can be compared.
 __agent_instruction_block() {
     sed -n "/<!-- BEGIN $2 /,/<!-- END $2 -->/p" "$1"
 }
 
 __check_agent_instruction_blocks() {
-    local claude="${HOME_DIR}/.claude/CLAUDE.md" pi="${HOME_DIR}/.pi/agent/AGENTS.md" gemini="${HOME_DIR}/.agents/GEMINI.md" block
-    for block in engineering-decision-policy agent-conduct-essentials token-economy; do
+    local claude="${HOME_DIR}/.claude/CLAUDE.md" pi="${HOME_DIR}/.pi/agent/AGENTS.md" gemini="${HOME_DIR}/.agents/GEMINI.md" live_claude="${HOME}/.claude/CLAUDE.md" block
+    for block in engineering-decision-policy agent-conduct-essentials skills-essentials token-economy long-running-commands; do
         if [[ -n "$(__agent_instruction_block "$claude" "$block")" ]] &&
             cmp -s <(__agent_instruction_block "$claude" "$block") <(__agent_instruction_block "$pi" "$block") &&
             cmp -s <(__agent_instruction_block "$claude" "$block") <(__agent_instruction_block "$gemini" "$block"); then
@@ -1638,6 +1638,12 @@ __check_agent_instruction_blocks() {
             __print_warning "Agent instruction block '${block}' is missing or differs across ${claude}, ${pi}, and ${gemini}"
         fi
     done
+
+    if [[ -f "$live_claude" ]] && cmp -s "$claude" "$live_claude"; then
+        __print_success "Live ~/.claude/CLAUDE.md matches repo copy"
+    elif [[ -f "$live_claude" ]]; then
+        __print_warning "Live ${live_claude} differs from repo copy ${claude} (sync manually after editing)"
+    fi
 }
 
 cmd_doctor() {

@@ -1,6 +1,7 @@
 ---
 name: full-send
 description: Trigger this if the user says 'full send'.
+disable-model-invocation: true
 ---
 
 # Full Send

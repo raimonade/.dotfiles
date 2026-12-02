@@ -8,13 +8,7 @@ already holds, so a raw fetch returns 401/403. Go through Executor instead.
 
 ## Surface — the `executor` MCP server
 
-Executor 2 is reached only over MCP, via the stdio server `executor mcp` (the
-Claude and Pi configs run `/home/rk/.local/bin/executor mcp`). It talks to the
-supervised daemon (`sh.executor.daemon.service`, 127.0.0.1:4789), which
-rejects raw HTTP `/mcp` without a bearer token, so do not point clients at it.
-The Executor 1 CLI (`executor tools …`,
-`executor call`, `executor web`) no longer exists; do not use it. The server
-exposes `skills`, `search`, `describe`, `call`, `execute` and `resume`:
+Executor 2 is reached only over the `executor` MCP server configured by your host (stdio via `executor mcp` on `PATH` or local HTTP MCP). Do not use the removed Executor 1 CLI (`executor tools …`, `executor call`, `executor web`). The server exposes `skills`, `search`, `describe`, `call`, `execute` and `resume`:
 
 - `search({ query: "<intent>" })` → each tool's exact `path` (`tools.<slug>.<tool>`) and input type
 - `describe({ paths })` → full signatures. Always `describe` before calling;

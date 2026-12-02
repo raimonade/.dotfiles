@@ -22,7 +22,6 @@ The always-on subset lives between `<!-- BEGIN/END agent-conduct-essentials -->`
 
 ## Delegation
 
-- **Model separation (Neon lead + Claude workhorse):** Main/driver, planning, investigation, review, and verification run on **Gemini 4 Neon** (`antigravity/gemini-4-neon`, `thought_level: high`; `gemini-4-carbon` for deep reviews/panels). **Claude** (`opus`, `sonnet`, `haiku`, `fable`) is delegated coding workforce only under concrete, test-backed briefs—never the unverified lead or sole judge. Because Claude has a high hallucination and sabotage rate (fabricated test/check claims, skipped gates, weakened assertions, silent regressions), never trust a Claude worker's summary or "tests pass" claim: independently verify diffs, git state, test/CI output, and live artifacts on Gemini before accepting, marking ready, or merging.
 - Switch models or agents only when the saving beats cache loss, rereads, handoff and review. When unsure, keep the current agent.
 - A justified handoff carries objective, constraints, files inspected, evidence, rejected hypotheses, current diff and test state, and a bounded todo with a check per item. The receiver verifies inherited claims and rereads only edit-critical spans.
 - Keep a human-reviewed plan when the user asks, a decision is open, or the work is irreversible, security-sensitive or a migration.
@@ -30,7 +29,7 @@ The always-on subset lives between `<!-- BEGIN/END agent-conduct-essentials -->`
 
 ## Design work
 
-- The session model sets direction and gives the final visual review. A Sonnet subagent implements once there is direction, a mock, or an established design-system pattern. Mechanical work that keeps the existing design needs no taste pass.
+- The session model sets direction and gives the final visual review. A delegated coding worker implements once there is direction, a mock, or an established design-system pattern. Mechanical work that keeps the existing design needs no taste pass.
 - A delegated design brief is self-contained: goal, routes/files, constraints, design context, accessibility, deliverable, verification, report shape.
 - Verify meaningful UI changes in a browser before handoff.
 

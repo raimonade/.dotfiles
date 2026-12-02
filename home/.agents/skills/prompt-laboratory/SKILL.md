@@ -1,6 +1,7 @@
 ---
 name: prompt-laboratory
 description: "Prompt shaping for terse or underspecified coding requests. Use when the user asks to write or improve a coding-agent prompt, delegates coding to any agent, or gives a non-trivial coding request without a checkable outcome, scope, proof signal, or stopping condition. Convert it into a proportional execution brief with a stopwatch and laboratory, surface only material ambiguity, and continue when safe. Skip already-specific briefs, read-only questions, and trivial requests."
+disable-model-invocation: true
 ---
 
 # Prompt Laboratory

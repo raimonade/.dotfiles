@@ -1,13 +1,14 @@
 ---
 name: opus-loop
 description: Use when the user says "opus loop" or "review loop", or when full-send needs its review step.
+disable-model-invocation: true
 ---
 
 # opus-loop
 
 This is a workflow for making your code changes more correct before (or
-sometimes after) filing a pull request. tl;dr - have a fresh-context Claude
-Opus reviewer review your code in a loop.
+sometimes after) filing a pull request. tl;dr - have a fresh-context
+independent reviewer review your code in a loop.
 
 Make the most minimal possible changes to appease the reviewer. Be careful
 of scope creep and don't be scared to push back.
@@ -45,22 +46,21 @@ missing or pre-failing checks in the brief.
 
 ## 2. Start the reviewer
 
-The reviewer is the latest Claude Opus at high effort, unless the user named
-another Claude model or version. Do not substitute Sonnet, Haiku, or another
-provider's model.
+Default reviewer is **Gemini 4 Neon** (`antigravity/gemini-4-neon`), aligned
+with global Neon-lead review rules. Use **Claude Opus** at high effort only when
+the user explicitly asks for an Opus review or a second-opinion pass, and never
+let Claude act as the sole judge of its own changes.
 
-In T3, call `orchestrator_capabilities` and pick the latest Opus. Do not
-hardcode an ID. Record provider, model, and effort only if exposed. Use
-`delegate_task` every round (`role: "review"`, `mode: "async"`). Save
-`taskId`. New `clientRequestId` per round. `childThreadId` is storage, not the
-next target. Do not use `t3_thread_send`, `create_threads`, or
-`t3_thread_launch` for review.
+In T3, call `orchestrator_capabilities` and validate the reviewer target and
+options against it. Do not hardcode an unvalidated ID. Record provider, model,
+and effort only if exposed. Use `delegate_task` every round (`role: "review"`,
+`mode: "async"`). Save `taskId`. New `clientRequestId` per round.
+`childThreadId` is storage, not the next target. Do not use `t3_thread_send`,
+`create_threads`, or `t3_thread_launch` for review.
 
 If T3 tools are not listed, try one direct capability call. Outside T3, run
-each round in the foreground with
-`claude -p --model 'claude-opus-5-5[1m]' --permission-mode plan --output-format text "<brief>"`,
-or a harness subagent pinned to that model. If no route runs Opus, report the
-blocker. Do not substitute a model.
+each round in the foreground with the harness subagent pinned to the chosen
+reviewer model, or report the blocker if no route is available.
 
 Do not edit scoped files while review runs. Wait for the notice. Do not
 poll or start a second reviewer. Timeout, error, or no reply is not

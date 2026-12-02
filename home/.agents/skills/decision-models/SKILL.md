@@ -5,6 +5,7 @@ description: >
   probabilities. Use when calling `models.classify` in pi codemode; when building or debugging code
   that calls Jev or Clef; or when replacing an LLM prompt-and-parse step, keyword match, or
   heuristic with typed questions.
+disable-model-invocation: true
 ---
 
 # Decision models
