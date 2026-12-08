@@ -4,7 +4,7 @@ theme = light:Zenbones Light,dark:Zenbones Dark
 # Updates
 auto-update-channel = tip
 
-# Shell integration; launch Herdr explicitly from a project directory.
+# Shell integration
 shell-integration = fish
 quit-after-last-window-closed = true
 

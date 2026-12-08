@@ -45,18 +45,6 @@ __pycache__/
 home/.plannotator/*
 !home/.plannotator/config.json
 
-# Herdr runtime/state (installed plugin sources are tracked in plugins.txt)
-home/.config/herdr/*.log
-home/.config/herdr/session-history.json
-home/.config/herdr/session.json
-home/.config/herdr/release-notes.json
-home/.config/herdr/plugins.json
-home/.config/herdr/plugins/
-home/.config/herdr/.plugins.lock
-home/.config/herdr/session-snapshots/
-home/.config/herdr/*.sock
-home/.config/herdr/*.sock.*
-
 # local state / runtime (not config); bin/ and lib/ hold tracked scripts
 home/.local/*
 !home/.local/bin/

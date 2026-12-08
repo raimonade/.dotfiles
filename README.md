@@ -4,7 +4,7 @@ A comprehensive, automated dotfiles management system for macOS and Arch/CachyOS
 
 ## Overview
 
-This repository contains my personal development environment configuration, managed through a custom CLI tool called `dot`. It uses GNU Stow for symlink management, and Homebrew (macOS) or pacman/AUR (Linux) for packages. The daily workflow follows dmmulroy's Ghostty → Herdr → Git worktree setup, substituting Zed for Neovim.
+This repository contains my personal development environment configuration, managed through a custom CLI tool called `dot`. It uses GNU Stow for symlink management, and Homebrew (macOS) or pacman/AUR (Linux) for packages. The daily workflow pairs Fish, Zed, Git worktrees, Rex/Ghostty, and pi/T3 Code.
 
 ### Key Features
 
@@ -41,7 +41,7 @@ After installation, the `dot` command will be available globally for ongoing man
 │   │   ├── fish/      # Fish shell configuration
 │   │   ├── git/       # Git configuration
 │   │   ├── zed/       # Primary editor + blocking CLI adapter
-│   │   ├── herdr/     # Primary workspace manager
+│   │   ├── rex/       # Terminal multiplexer
 │   │   └── ...
 │   └── .ideavimrc     # IntelliJ IDEA Vim config
 ├── packages/
@@ -73,9 +73,7 @@ wtr feature/my-task
 wtr --keep feature/my-task
 ```
 
-The upstream helpers use `WT_DIR` when configured, support `.bare` repository layouts, and otherwise place worktrees beside the current checkout. They intentionally contain no local Herdr or Zed integration. Open Zed explicitly with `code .`; Herdr's own worktree UI/API remains separate.
-
-From a project directory, run `herdr` to launch or attach its persistent session. Use workspaces for tasks/projects, tabs for agents/logs/servers/reviews, and panes for individual terminal processes.
+The upstream helpers use `WT_DIR` when configured, support `.bare` repository layouts, and otherwise place worktrees beside the current checkout. They intentionally contain no local Zed integration; open Zed explicitly with `code .`.
 
 ## Agent Workflows
 
@@ -134,7 +132,7 @@ dot doctor
 ```
 Comprehensive diagnostics including:
 - ✅ Homebrew installation
-- ✅ Essential tools (git, zed, herdr, node, etc.)
+- ✅ Essential tools (git, zed, node, npm, etc.)
 - ✅ Pi installation and functionality
 - ✅ Fish shell configuration
 - ✅ PATH configuration
@@ -271,7 +269,7 @@ dot package remove docker base  # Remove docker from base bundle only
 #### Package Files
 
 **`packages/bundle`** - Base packages for all machines:
-- Development tools: Zed, Herdr, Fish, shellcheck
+- Development tools: Zed, Fish, shellcheck
 - CLI utilities: ripgrep, fd, fzf, starship
 - Applications: Ghostty, OBS, OrbStack, Raycast
 
@@ -291,7 +289,6 @@ dot package remove docker base  # Remove docker from base bundle only
 
 - **Fish Shell**: Custom functions, environment variables, and plugin management via Fisher
 - **Zed**: Primary graphical project editor, opened explicitly with `code`
-- **Herdr**: Persistent project/task workspaces, tabs, panes, worktree provenance, and coding-agent state
 - **Git**: Worktree helpers, rebase-oriented aliases, signing, and stacked-PR support
 
 ### Architecture Highlights
@@ -299,7 +296,7 @@ dot package remove docker base  # Remove docker from base bundle only
 - **GNU Stow**: Manages symlinks from `home/` to `~`
 - **Modular Design**: Separate configs for different tools
 - **Worktree Isolation**: Upstream helpers use `WT_DIR`, `.bare` roots, or sibling checkouts
-- **Plugin Managers**: Each tool uses its own where needed (Fisher and Herdr integrations)
+- **Plugin Managers**: Each tool uses its own where needed (Fisher for Fish)
 - **Error Resilience**: Package installation continues despite individual failures
 
 ## Environment Setup
@@ -317,9 +314,7 @@ dot package remove docker base  # Remove docker from base bundle only
 | macOS | Linux |
 |-------|-------|
 | Homebrew + `packages/bundle` | `sudo pacman -S --needed` from `packages/bundle.pacman`, AUR (`yay`/`paru`) from `packages/bundle.aur` |
-| `brew "herdr"` | Herdr's checksum-verified installer → `~/.local/bin` |
-| `brew "plannotator-tui"` | Pinned GitHub release binary, SHA-256 verified → `~/.local/bin` |
-| Bun, Vite+, pi, CUA Driver | Same installers (all user-space) |
+| Bun, Vite+, pi, CUA Driver, browse | Same installers (all user-space) |
 
 - `sudo` is only used when it can succeed (passwordless or an interactive terminal). Otherwise init continues and prints the exact `pacman`/`yay` command to run.
 - macOS-only tools (CleanShot, OrbStack, Raycast, Scroll Reverser, Mole) have no Linux entry. Fish snippets for Homebrew and OrbStack are guarded to Darwin.
@@ -387,7 +382,7 @@ dot init  # or brew bundle --file=./packages/bundle
 
 #### Editor and Workspace Setup
 
-Zed substitutes for upstream Neovim. `$VISUAL` selects the installed Zed CLI, while `$EDITOR` points to `~/.config/zed/zed-wait.sh` so Git and terminal tools block correctly. Manpages remain terminal-native through `less -R`. Start Herdr explicitly from the desired project directory.
+Zed substitutes for upstream Neovim. `$VISUAL` selects the installed Zed CLI, while `$EDITOR` points to `~/.config/zed/zed-wait.sh` so Git and terminal tools block correctly. Manpages remain terminal-native through `less -R`.
 
 ## Troubleshooting
 
@@ -502,7 +497,6 @@ This repository is for personal use. Feel free to fork and adapt for your own ne
 
 - [GNU Stow](https://www.gnu.org/software/stow/) for symlink management
 - [Homebrew](https://brew.sh/) for package management
-- [Herdr](https://herdr.dev/) for persistent workspaces and worktree orchestration
 - [Zed](https://zed.dev/) for project editing
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) for AI-powered development
 - [Pi](https://github.com/badlogic/pi-mono) for terminal AI workflows

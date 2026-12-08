@@ -1,6 +1,6 @@
 # DOTFILES
 
-macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Herdr + Fish + Zed + Git worktrees + pi. Workflow follows dmmulroy upstream with Zed substituted for Neovim.
+macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Rex + Fish + Zed + Git worktrees + pi. Workflow follows dmmulroy upstream with Zed substituted for Neovim.
 
 ## STRUCTURE
 
@@ -18,10 +18,9 @@ macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Herdr + Fish + Zed + Git 
 ├── home/.config/       # Stowed to ~/.config/
 │   ├── fish/           # Shell (AGENTS.md)
 │   ├── zed/            # Primary editor; includes blocking CLI adapter
-│   ├── herdr/          # Primary workspace/tab/pane manager
-│   ├── rex/            # Rex multiplexer (init.lua -> raimonade/, ported from herdr; AGENTS.md)
+│   ├── rex/            # Rex multiplexer (init.lua -> raimonade/; AGENTS.md)
 │   ├── git/            # Git config
-│   ├── ghostty/        # Terminal; launch Herdr explicitly per upstream
+│   ├── ghostty/        # Terminal fallback
 │   └── starship.toml   # Prompt
 ├── home/.pi/           # Pi agent workspace (AGENTS.md)
 │   └── agent/            # Pi extensions and saved chains; runtime skills stay untracked
@@ -45,7 +44,6 @@ macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Herdr + Fish + Zed + Git 
 | Shell function | `home/.config/fish/functions/` |
 | Git alias | `home/.config/git/config` `[alias]` section |
 | Zed settings | `home/.config/zed/settings.json` |
-| Herdr workspace/binding | `home/.config/herdr/config.toml` |
 | Rex config | `home/.config/rex/raimonade/` (`init.lua` bootstraps; keys in `keymaps.lua`; then `rex config check && rex config reload`) |
 | Rex app settings | `home/.config/rex/macos-defaults.conf` (`dot update` writes defaults; relaunch Rex) |
 | Upstream worktree helpers | `home/.config/fish/functions/{wt,wtd,wtcd,wtl,wtp,wtr}.fish` |
@@ -67,7 +65,7 @@ macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Herdr + Fish + Zed + Git 
 - Fish: `conf.d/` auto-sourced, `functions/` lazy-loaded
 - Zed substitutes for upstream Neovim: `$EDITOR`, `$VISUAL`, Git editing, and shell editor commands
 - Git worktree helpers stay byte-for-byte aligned with `dmmulroy/.dotfiles` upstream
-- Upstream helpers use `WT_DIR`, a `.bare` root, or sibling directories; Herdr's native worktrees are separate
+- Upstream helpers use `WT_DIR`, a `.bare` root, or sibling directories
 - Git abbrs: ~180 oh-my-zsh style from jhillyerd/plugin-git. Fisher installs it from `fish_plugins` (`dot init`/`dot update` run `fisher update`); its files are gitignored. Personal abbrs go in `conf.d/git_abbreviations.fish`
 - Private helpers: prefix `__` (e.g., `__git.default_branch`)
 - VCS: Git worktrees for normal project flow
@@ -87,8 +85,8 @@ macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Herdr + Fish + Zed + Git 
 ## COMMANDS
 
 ```bash
-dot init              # Full setup (brew, stow, Herdr plugins, Pi, CUA Driver, ssh, font, fish)
-dot update            # Pull + brew upgrade + restow + Herdr/Pi updates
+dot init              # Full setup (brew, stow, Rex, Pi, CUA Driver, browse, ssh, font, fish)
+dot update            # Pull + brew upgrade + restow + Rex/CUA Driver/Pi updates
 dot doctor            # Health check
 dot stow              # Resymlink only
 dot package add X     # Add + install package
@@ -106,8 +104,8 @@ wtr <directory>       # Upstream: remove worktree and delete branch
 |------|-------|-------|
 | Fish | `config.fish` | Terminal editor + lazy workflow functions |
 | Zed | `settings.json` | Primary graphical project editor |
-| Herdr | `config.toml` + `plugins.txt` | Workspaces, native worktrees, agent state, and managed plugins |
-| Ghostty | `config` | Terminal; run `herdr` from the desired project directory |
+| Rex | `raimonade/init.lua` | Terminal multiplexer (`C-;` prefix) |
+| Ghostty | `config` | Terminal fallback |
 | Zed wait adapter | `zed-wait.sh` | Blocking editor command for Git and terminal tools |
 | Git | `config` | SSH signing, rebase-oriented workflow |
 | Starship | `starship.toml` | 2s timeout for slower shims, custom.scm after dir |
@@ -115,18 +113,16 @@ wtr <directory>       # Upstream: remove worktree and delete branch
 
 ## UNIQUE STYLES
 
-- Herdr prefix: `C-;`; workspaces group repo worktrees and agent state
-- Herdr splits: `\` right, `Enter` down; pane movement stays prefix-scoped because Zed is external
+- Rex prefix: `C-;`; splits: `\` right, `Enter` down
 - `wt*` remains the unmodified dmmulroy upstream Git worktree command family
 - Zed project opening is explicit via `code .`; it is not patched into upstream helpers
 - git: `fomo` = fetch origin main + rebase
-- Dark themes across tools; Herdr/Zed use Catppuccin variants and Ghostty uses Whimsy
+- Dark themes across tools; Rex/Zed use Catppuccin variants and Ghostty uses Zenbones
 
 ## NOTES
 
 - `dot update` handles WARP VPN brew API issues automatically
-- Start the upstream workspace flow with `cd <repo> && herdr`; Ghostty does not add local launch automation
-- Herdr Annotate provides terminal comments and Plannotator TUI review; Computer MCP uses CUA Driver
+- Computer MCP uses CUA Driver; Helium web automation uses `browse`
 - Starship `command_timeout = 2000` because some node shims are slow
 - `secrets.fish` is gitignored — contains env tokens for work services
 - `.pi/agent/*` mostly gitignored; extensions and customization files are selectively unignored, while generated Pi skill links stay untracked

@@ -36,7 +36,8 @@ Current workspace-managed extensions:
 - `agent/extensions/save-md`
 - `agent/extensions/session-footer`
 - `agent/extensions/mpl` (codemode chart tool `mpl_render`; see its AGENTS.md)
-- `agent/extensions/herdr-codemode` (vendors `@herdr/sdk`; see its README)
+- `agent/extensions/session-finder` (`/find`, `/find-all`)
+- `agent/extensions/git-browse` (`/browse`)
 - `agent/extensions/pi-ephemeral`
 - `agent/extensions/pi-skill-toggle`
 - `agent/extensions/pi-worktrees`

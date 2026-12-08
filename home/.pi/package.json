@@ -7,11 +7,10 @@
     "agent/extensions/*"
   ],
   "scripts": {
-    "check": "npm run check --workspace=pi-session-footer-extension && npm run check --workspace=pi-herdr-codemode-extension && npm run check --workspace=pi-mpl-extension && npm run check --workspace=pi-session-finder-extension && npm run check --workspace=pi-git-browse-extension && npm run test:continue-after-compaction && npm run test:tracedecay-tool-diet",
+    "check": "npm run check --workspace=pi-session-footer-extension && npm run check --workspace=pi-mpl-extension && npm run check --workspace=pi-session-finder-extension && npm run check --workspace=pi-git-browse-extension && npm run test:continue-after-compaction && npm run test:tracedecay-tool-diet",
     "test:tracedecay-tool-diet": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test agent/extensions/tests/tracedecay-tool-diet.test.ts",
     "test:continue-after-compaction": "node --import tsx --test agent/extensions/tests/continue-after-compaction.test.ts",
     "test:session-footer": "npm run test --workspace=pi-session-footer-extension",
-    "test:herdr-codemode": "npm run test --workspace=pi-herdr-codemode-extension",
     "test:mpl": "npm run test --workspace=pi-mpl-extension",
     "test:session-finder": "npm run test --workspace=pi-session-finder-extension",
     "test:git-browse": "npm run test --workspace=pi-git-browse-extension"

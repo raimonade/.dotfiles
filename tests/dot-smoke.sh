@@ -7,8 +7,7 @@ sandbox=$(mktemp -d "${TMPDIR:-/tmp}/dot-smoke.XXXXXX")
 sandbox=$(cd "$sandbox" && pwd -P)
 trap 'rm -rf "$sandbox"' EXIT
 
-mkdir -p "$sandbox/bin" "$sandbox/home" "$sandbox/repo/packages" "$sandbox/repo/home/.config/herdr"
-printf '%s\n' '# managed plugins' 'plannotator/herdr-annotate' > "$sandbox/repo/home/.config/herdr/plugins.txt"
+mkdir -p "$sandbox/bin" "$sandbox/home" "$sandbox/repo/packages" "$sandbox/repo/home"
 cp "$repo_root/dot" "$sandbox/repo/dot"
 printf 'brew "alpha"\n' > "$sandbox/repo/packages/bundle"
 printf 'brew "work-alpha"\n' > "$sandbox/repo/packages/bundle.work"
@@ -41,12 +40,6 @@ if [[ "${1:-}" == outdated ]]; then
 fi
 STUB
 
-cat > "$sandbox/bin/herdr" <<'STUB'
-#!/usr/bin/env bash
-printf 'herdr %s\n' "$*" >> "$DOT_SMOKE_LOG"
-[[ "${1:-} ${2:-}" != "status server" ]]
-STUB
-
 cat > "$sandbox/bin/stow" <<'STUB'
 #!/usr/bin/env bash
 printf 'stow %s\n' "$*" >> "$DOT_SMOKE_LOG"
@@ -67,13 +60,23 @@ exit 1
 STUB
 
 # Logged stand-ins for tools the update flow would otherwise run for real
-# (Node downloads, Rex config reload, Plannotator self-update).
-for tool in vp rex plannotator; do
+# (Node downloads, Rex config reload, Plannotator self-update, cua-driver, browse).
+for tool in vp rex plannotator browse; do
     cat > "$sandbox/bin/$tool" <<STUB
 #!/usr/bin/env bash
 printf '$tool %s\n' "\$*" >> "\$DOT_SMOKE_LOG"
 STUB
 done
+
+cat > "$sandbox/bin/cua-driver" <<'STUB'
+#!/usr/bin/env bash
+printf 'cua-driver %s\n' "$*" >> "$DOT_SMOKE_LOG"
+if [[ "${1:-}" == "check-update" ]]; then
+    printf '{"update_available": false}\n'
+elif [[ "${1:-}" == "skills" && "${2:-}" == "path" ]]; then
+    exit 1
+fi
+STUB
 
 # No network: the Rex appcast read fails, so the Rex app update is skipped.
 cat > "$sandbox/bin/curl" <<'STUB'
@@ -102,17 +105,19 @@ brew update
 brew outdated
 brew upgrade --yes
 stow -n -R -d $sandbox/repo -t $sandbox/home home
+stow -n -R -v -d $sandbox/repo -t $sandbox/home --ignore=^\.config/fish/completions/(docker|kubectl|orbctl)\.fish$ home
 stow -R -v -d $sandbox/repo -t $sandbox/home --ignore=^\.config/fish/completions/(docker|kubectl|orbctl)\.fish$ home
 vp env install lts
 vp env install latest
 vp env default lts
-vp list -g
 rex config check
 rex --autostart=false server status
 rex --autostart=false config reload
 plannotator update
-herdr plugin install plannotator/herdr-annotate --yes
-herdr status server
+cua-driver check-update --json --no-cache
+cua-driver --version
+cua-driver skills update --all-platforms
+cua-driver skills path
 pi update --extensions
 EOF
 )

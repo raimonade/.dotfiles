@@ -107,7 +107,7 @@ fish/
 
 ## UPSTREAM WORKTREE FLOW
 
-The `wt*` functions are restored byte-for-byte from `dmmulroy/.dotfiles`. They use raw Git worktrees, honor `WT_DIR`, recognize `.bare` layouts, and otherwise use sibling directories. Herdr and Zed are deliberately not patched into these upstream helpers; use Herdr's native worktree surface or `code .` separately.
+The `wt*` functions are restored byte-for-byte from `dmmulroy/.dotfiles`. They use raw Git worktrees, honor `WT_DIR`, recognize `.bare` layouts, and otherwise use sibling directories. Zed is deliberately not patched into these upstream helpers; open Zed explicitly with `code .`.
 
 ## NOTES
 

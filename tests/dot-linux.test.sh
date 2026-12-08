@@ -9,9 +9,8 @@ sandbox=$(mktemp -d "${TMPDIR:-/tmp}/dot-linux.XXXXXX")
 sandbox=$(cd "$sandbox" && pwd -P)
 trap 'rm -rf "$sandbox"' EXIT
 
-mkdir -p "$sandbox/bin" "$sandbox/home" "$sandbox/repo/packages" "$sandbox/repo/home/.config/herdr"
+mkdir -p "$sandbox/bin" "$sandbox/home" "$sandbox/repo/packages" "$sandbox/repo/home"
 cp "$repo_root/dot" "$sandbox/repo/dot"
-printf '%s\n' 'plannotator/herdr-annotate' > "$sandbox/repo/home/.config/herdr/plugins.txt"
 printf '%s\n' '# comment' 'present-pkg' 'missing-one  # trailing' '' 'missing-two' > "$sandbox/repo/packages/bundle.pacman"
 printf '%s\n' 'aur-missing' > "$sandbox/repo/packages/bundle.aur"
 log="$sandbox/commands.log"
@@ -45,17 +44,21 @@ cat > "$sandbox/bin/yay" <<'STUB'
 printf 'yay %s\n' "$*" >> "$DOT_LINUX_LOG"
 STUB
 
-for tool in brew git stow pi; do
+for tool in brew git stow pi browse; do
     cat > "$sandbox/bin/$tool" <<STUB
 #!/usr/bin/env bash
 printf '$tool %s\n' "\$*" >> "\$DOT_LINUX_LOG"
 STUB
 done
 
-cat > "$sandbox/bin/herdr" <<'STUB'
+cat > "$sandbox/bin/cua-driver" <<'STUB'
 #!/usr/bin/env bash
-printf 'herdr %s\n' "$*" >> "$DOT_LINUX_LOG"
-[[ "${1:-} ${2:-}" != "status server" ]]
+printf 'cua-driver %s\n' "$*" >> "$DOT_LINUX_LOG"
+if [[ "${1:-}" == "check-update" ]]; then
+    printf '{"update_available": false}\n'
+elif [[ "${1:-}" == "skills" && "${2:-}" == "path" ]]; then
+    exit 1
+fi
 STUB
 
 chmod +x "$sandbox/bin/"*
@@ -97,45 +100,6 @@ for command in "package list" "check-packages" "retry-failed"; do
         fail "'dot $command' should be macOS-only"
     fi
 done
-
-# ── herdr + plannotator-tui ──────────────────────────────────────────────────
-: > "$log"
-__install_herdr >/dev/null
-[[ ! -s "$log" ]] || fail "reinstalled herdr although it exists"
-
-# Simulated release assets served by a curl stub.
-asset="plannotator-tui-x86_64-unknown-linux-gnu"
-printf 'binary-bytes' > "$sandbox/asset"
-good_sum=$(sha256sum "$sandbox/asset" | awk '{ print $1 }')
-cat > "$sandbox/bin/uname" <<'STUB'
-#!/usr/bin/env bash
-[[ "${1:-}" == "-m" ]] && echo x86_64 || echo Linux
-STUB
-cat > "$sandbox/bin/curl" <<'STUB'
-#!/usr/bin/env bash
-out="" url=""
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        -o) out="$2"; shift 2 ;;
-        -*) shift ;;
-        *) url="$1"; shift ;;
-    esac
-done
-case "$url" in
-    */SHA256SUMS) printf '%s  %s\n' "$SERVED_SUM" "plannotator-tui-x86_64-unknown-linux-gnu" > "$out" ;;
-    *) cp "$ASSET_FILE" "$out" ;;
-esac
-STUB
-chmod +x "$sandbox/bin/uname" "$sandbox/bin/curl"
-export ASSET_FILE="$sandbox/asset"
-
-SERVED_SUM="deadbeef" __install_plannotator_tui >/dev/null 2>&1 && fail "accepted a bad checksum"
-[[ ! -e "$HOME/.local/bin/plannotator-tui" ]] || fail "installed binary despite checksum mismatch"
-
-SERVED_SUM="$good_sum" __install_plannotator_tui >/dev/null
-[[ -x "$HOME/.local/bin/plannotator-tui" ]] || fail "plannotator-tui was not installed"
-[[ "$(cat "$HOME/.local/bin/plannotator-tui")" == "binary-bytes" ]] || fail "installed the wrong bytes"
-: "$asset"
 
 # ── ~/.pi/node_modules link ──────────────────────────────────────────────────
 mkdir -p "$HOME/.pi" "$sandbox/repo/home/.pi/node_modules"

@@ -2,7 +2,6 @@
 # Installed by `dot init` via `sudo pacman -S --needed`. One package per line.
 #
 # Intentionally absent (handled elsewhere):
-#   herdr, plannotator-tui  -> user-space installers in `dot` (~/.local/bin)
 #   bun, vite-plus, pi      -> user-space installers in `dot`
 #   gnu-sed                 -> GNU sed is already the system sed on Linux
 #   mole, orbstack, raycast -> macOS only
