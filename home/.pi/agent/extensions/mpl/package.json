@@ -14,7 +14,7 @@
     ]
   },
   "dependencies": {
-    "mpl": "github:ivarvong/mpl#9d6e19e"
+    "mpl": "github:ivarvong/mpl#324ba315ed90200f22a9866eac9c72e7fa773eb0"
   },
   "devDependencies": {
     "@types/node": "^24.5.2",

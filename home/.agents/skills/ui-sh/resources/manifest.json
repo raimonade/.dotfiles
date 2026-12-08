@@ -1,0 +1,317 @@
+{
+  "source": "https://ui.sh/mcp?agent=pi",
+  "top_level": [
+    "add-dark-mode",
+    "brand-kit",
+    "canonicalize-tailwind",
+    "componentize",
+    "dark-mode-image",
+    "design",
+    "ideas",
+    "make-responsive",
+    "markup-from-image"
+  ],
+  "missing_links": {},
+  "resources": [
+    {
+      "uri": "uidotsh://add-dark-mode",
+      "file": "resources/add-dark-mode.md",
+      "sha256": "0fc2f1bb3bfd3d9bfd9804bb1ebf7c7f3789b8b24055d82f5e138658e48de998",
+      "description": "Add dark mode with colors, shadows, and surfaces handled the way a designer would."
+    },
+    {
+      "uri": "uidotsh://brand-kit",
+      "file": "resources/brand-kit.md",
+      "sha256": "8a9a9f44db65903070d0bdc65436374741dac4623abd197093fd688df549ba87",
+      "description": "Generate a complete visual identity and marketing-site mockup board from a product idea."
+    },
+    {
+      "uri": "uidotsh://brand-kit/brand-kit-prompt",
+      "file": "resources/brand-kit/brand-kit-prompt.md",
+      "sha256": "0290dac5910b6c66f5bc0d456b0cf410f13befe02957305e56ee8a64836633e8",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://canonicalize-tailwind",
+      "file": "resources/canonicalize-tailwind.md",
+      "sha256": "c16aaa9c6a1b26b345bc4e9ad39629c0371939550103ea12eb6497d7860d3cd2",
+      "description": "Sort, normalize, deduplicate, and resolve conflicting Tailwind utility classes."
+    },
+    {
+      "uri": "uidotsh://componentize",
+      "file": "resources/componentize.md",
+      "sha256": "cd63104c2112735e195602af913b4f8d4aab685632ca0d0144ecef4a3cd0a02c",
+      "description": "Extract and organize existing UI into reusable components with thoughtful APIs."
+    },
+    {
+      "uri": "uidotsh://dark-mode-image",
+      "file": "resources/dark-mode-image.md",
+      "sha256": "b84b4bcdb26a5b4eadc0bbc7e3c75989ec927afbaa151fe45a9cec1e4433baa1",
+      "description": "Create dark-mode variants of raster images for dark UI contexts."
+    },
+    {
+      "uri": "uidotsh://design",
+      "file": "resources/design.md",
+      "sha256": "220a8e039fddfa3dbcefc3a43f3327da246f6e6bd3637fe25e6433fcfd8c4ace",
+      "description": "Design and build new UI with the complete ui.sh design guideline system."
+    },
+    {
+      "uri": "uidotsh://design/design-guidelines",
+      "file": "resources/design/design-guidelines.md",
+      "sha256": "71fc8812d7b9ed20c7e106d2d7e0442108ab1ea0007880f80575e8b12a37d16c",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/assets-api",
+      "file": "resources/design/guidelines/assets-api.md",
+      "sha256": "870a5a59c7334b0d195f958db05b46008839a9077fb448d74bf3e906cdd9e99c",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/avatars",
+      "file": "resources/design/guidelines/avatars.md",
+      "sha256": "599b9ce4f4a3079ec1b21e7e08c918d85876aaea4b333afc05b5e05206e834bd",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/badges",
+      "file": "resources/design/guidelines/badges.md",
+      "sha256": "557fbe76bc104fedf07f2dece7e19315dde6a74199321cd694ed7fbfc6093218",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/border-radius",
+      "file": "resources/design/guidelines/border-radius.md",
+      "sha256": "9d394572518657aa32a3cc1c8777ae1acdee979c4490419e63d8f1b672bd8fd7",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/buttons",
+      "file": "resources/design/guidelines/buttons.md",
+      "sha256": "9d8e9481e39deee5c28771e17e83c00a06f04bbd97e4fb292338ad27378804ba",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/colors",
+      "file": "resources/design/guidelines/colors.md",
+      "sha256": "3adb78395c21f662b788ab6a5bf88da44eaf4ef832f535c36bc83dd6d0bfa8ac",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/copywriting",
+      "file": "resources/design/guidelines/copywriting.md",
+      "sha256": "a6e42d94c74b682a64bbf5500fcdf4b9e0285e263747a2199e7a567345df0a8f",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/custom-fonts",
+      "file": "resources/design/guidelines/custom-fonts.md",
+      "sha256": "bc72cb116e158b699f8b76e6cd0c405f8cfc5b16ba92026b50a141eb215dd666",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/dark-mode",
+      "file": "resources/design/guidelines/dark-mode.md",
+      "sha256": "2928b31d8967a2ceee926ac84335b9560195cbf5bcf4c47c2bfbc7abe873ca23",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/dashboards",
+      "file": "resources/design/guidelines/dashboards.md",
+      "sha256": "8e40c004985b543a5c008e436af8f289aae4009f2c8ca76a1786fbec18f8edc3",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/description-lists",
+      "file": "resources/design/guidelines/description-lists.md",
+      "sha256": "39d393f4ea6709e10770a5ac194a1b76434a815903d13b175481cd42197e5f53",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/feature-lists",
+      "file": "resources/design/guidelines/feature-lists.md",
+      "sha256": "41d2743d3506b6d392d3fa36f9b49c0a6f6b7e81395d1558bbe3de06363a1cfc",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/flexbox-layout",
+      "file": "resources/design/guidelines/flexbox-layout.md",
+      "sha256": "e33cffa536d554636ab604fb76782e59f363b2f50e9084cd4dc1efe08094e62e",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/font-recommendations",
+      "file": "resources/design/guidelines/font-recommendations.md",
+      "sha256": "80a9f254ac3f802b33562bde2b01dd59d7f15333973b8642fa3953e6f86ac3da",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/footers",
+      "file": "resources/design/guidelines/footers.md",
+      "sha256": "d373bcdc7482792ad9269a3ac8f5b19e1ba4c73d5212c1e0c749a889e88553fd",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/form-controls",
+      "file": "resources/design/guidelines/form-controls.md",
+      "sha256": "1ca066268d98138ca30d81e05c4ed5ab785ae24c39e1eb3ab577e0889a3fb15c",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/general",
+      "file": "resources/design/guidelines/general.md",
+      "sha256": "863037f6a141edbd15f290369fa97a52859b23a1c4a456a83428b15063344bac",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/headers",
+      "file": "resources/design/guidelines/headers.md",
+      "sha256": "37b81e244268cb8e588a6c30e88b91a2a83e052711f49027dd8f0d017390476d",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/heading-groups",
+      "file": "resources/design/guidelines/heading-groups.md",
+      "sha256": "093a15e90f93f846113db177c5a50eef7d7ae85fbdb355889b26e211b808d8cf",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/icons",
+      "file": "resources/design/guidelines/icons.md",
+      "sha256": "418252186bfeb32471c79035455ea922a18ade86188e84aa37a3b0bbdf6de55e",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/images",
+      "file": "resources/design/guidelines/images.md",
+      "sha256": "977965eaf152cf224c1ca5ced4643ab422a900d4ef6d69f2f6cd106d6376fa5a",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/interactivity",
+      "file": "resources/design/guidelines/interactivity.md",
+      "sha256": "b2e9f442c387e9da2034a7fe886ad4cc47c26de5f3bf5d5f75d7aa57c0e3d776",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/landing-pages",
+      "file": "resources/design/guidelines/landing-pages.md",
+      "sha256": "fcd022173860d2607f03cf30871aa57dac206f5dd5f9c0ebe1a58406e4879596",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/login-pages",
+      "file": "resources/design/guidelines/login-pages.md",
+      "sha256": "5eec80fe63f7da97c3a2c131ec87e6950821caf7cd5514d08b4404c4d4d3eb63",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/logo-clouds",
+      "file": "resources/design/guidelines/logo-clouds.md",
+      "sha256": "60a86a0c4314c68cc15d3a16eb73986549ddffc2b305d236b8bb23d6ce68bd16",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/navigation",
+      "file": "resources/design/guidelines/navigation.md",
+      "sha256": "384edf3cd67794c9c139afe899246f5b9d8310c3fee04778106184ad2e8c54de",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/pagination",
+      "file": "resources/design/guidelines/pagination.md",
+      "sha256": "57a18638905c48c9a8389539e684954c8f5dd80b21f60fb46e43cd9b56f3f504",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/placeholder-content",
+      "file": "resources/design/guidelines/placeholder-content.md",
+      "sha256": "e563b1945416bb5493a40c68e9eb2a5fc28eb89be8caef2be80cf15788056d8e",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/pricing-cards",
+      "file": "resources/design/guidelines/pricing-cards.md",
+      "sha256": "99235bdbdde8a54be7389b8424be30fd61752fa93f1887986a5b4c455a6e536f",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/prose-content",
+      "file": "resources/design/guidelines/prose-content.md",
+      "sha256": "947bf81376d8803c35d14651ec7993f106093ca1df602ca10b2b5fbe82e9ec3e",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/responsive-design",
+      "file": "resources/design/guidelines/responsive-design.md",
+      "sha256": "20c53c69c8fcd7e390194e0f22cb49f5f8053b2fae06ba2555b8d440d2a07312",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/section-layout",
+      "file": "resources/design/guidelines/section-layout.md",
+      "sha256": "f258820ca810e6566fa363f367378adef96df070142b7ed3d32aee3ab9ba21ba",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/shadows",
+      "file": "resources/design/guidelines/shadows.md",
+      "sha256": "4e96f9c910418bde91a84c1fc385e5282ea0796056ff23a96127fbde3eef8e46",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/surfaces",
+      "file": "resources/design/guidelines/surfaces.md",
+      "sha256": "c25e4790947f3e5817dac18add3ba6a5661f639898f61a829d03e9afc87570f1",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/svg",
+      "file": "resources/design/guidelines/svg.md",
+      "sha256": "2ae93bb66a7879ed2bc0093e0274b1cf7b15a869d29eba74448102a55a4359d5",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/tables",
+      "file": "resources/design/guidelines/tables.md",
+      "sha256": "4b36499779c8c26854f7e6f3041ae601d41d7ea2c4a0f7e19c6bf4ea42621273",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/team-sections",
+      "file": "resources/design/guidelines/team-sections.md",
+      "sha256": "e14ff6c1060ffad88c43f4c5c7626ee1bd2887fa50bcce995204914d223108fc",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/testimonials",
+      "file": "resources/design/guidelines/testimonials.md",
+      "sha256": "694c62c5c1ea2813222bfff53df8edfdb0cc3ab677ddca1e390df16a75ca502f",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://design/guidelines/typography",
+      "file": "resources/design/guidelines/typography.md",
+      "sha256": "ae0be9a1b70c9f471a85cebb1a4de2eb313c9099b20ece067e4242d3ef7c49b7",
+      "description": ""
+    },
+    {
+      "uri": "uidotsh://ideas",
+      "file": "resources/ideas.md",
+      "sha256": "a7c14cdda894d93f817f7389b1be50d34d3b0b7939a158f34e433b76f650ad74",
+      "description": "Compare multiple UI options in-browser with the ui.sh picker."
+    },
+    {
+      "uri": "uidotsh://make-responsive",
+      "file": "resources/make-responsive.md",
+      "sha256": "ff02998350b3a8abc40bc786c2e854958f228512a4ac455366ce1e70a8c516b3",
+      "description": "Adapt existing UI across mobile, tablet, and desktop breakpoints."
+    },
+    {
+      "uri": "uidotsh://markup-from-image",
+      "file": "resources/markup-from-image.md",
+      "sha256": "06a9bea3a800a9e1edea43da3f8c5d3234927f0ef1a27af6f1e5e4623ee86c90",
+      "description": "Convert screenshots, Figma exports, mockups, or wireframes into semantic unstyled markup."
+    }
+  ]
+}

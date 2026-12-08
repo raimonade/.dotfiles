@@ -18,9 +18,11 @@ Global Pi config, synced through dotfiles and stowed into `~/.pi`. npm workspace
     ├── cloak.json        # secret masking patterns
     ├── chains/           # reusable declarative pi-subagents workflows
     ├── extensions/       # local TypeScript extensions and workspace packages
-    │   ├── pi-cloak/           # secret cloaking extension
-    │   ├── session-footer/     # responsive session telemetry footer
+    │   ├── git-browse/         # /browse command: open or copy git forge URLs
     │   ├── mpl/                # codemode tool mpl_render: matplotlib-style charts (github:ivarvong/mpl)
+    │   ├── pi-cloak/           # secret cloaking extension
+    │   ├── session-finder/     # /find and /find-all: Telescope-style Pi session search
+    │   ├── session-footer/     # responsive session telemetry footer
     │   ├── todos/              # file-backed todo tool
     │   └── *.ts                # standalone extensions and deployment guards
     └── skills/           # unique Pi-owned links only; ignored by git
