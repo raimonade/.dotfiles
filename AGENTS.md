@@ -6,7 +6,7 @@ macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Rex + Fish + Zed + Git wo
 
 ```
 .dotfiles/
-├── dot                 # CLI: init/update/doctor/stow/package (bash)
+├── dot/                # CLI (dot/README.md): bin/dot, lib/components/<name>.sh, commands/, tests/
 ├── home/.agents/       # Shared agent policy and canonical skills
 │   └── skills/         # Skills discovered by Pi, Claude, Cursor, and Antigravity/Gemini
 ├── home/.claude/       # Stowed to ~/.claude/
@@ -21,9 +21,10 @@ macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Rex + Fish + Zed + Git wo
 │   ├── rex/            # Rex multiplexer (init.lua -> raimonade/; AGENTS.md)
 │   ├── git/            # Git config
 │   ├── ghostty/        # Terminal fallback
+│   ├── macos/          # defaults.conf (active rai-mbp snapshot) + defaults.reference.conf (upstream opt-in preset)
 │   └── starship.toml   # Prompt
 ├── home/.pi/           # Pi agent workspace (AGENTS.md)
-│   └── agent/            # Pi extensions and saved chains; runtime skills stay untracked
+│   └── agent/            # Pi extensions and saved chains; runtime skills and settings.json stay untracked
 ├── home/.local/bin/    # Scripts stowed to ~/.local/bin (on PATH)
 │   ├── agent-repos     # Agent repository helper
 │   └── task-loop       # Autonomous PRD impl loop
@@ -46,6 +47,8 @@ macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Rex + Fish + Zed + Git wo
 | Zed settings | `home/.config/zed/settings.json` |
 | Rex config | `home/.config/rex/raimonade/` (`init.lua` bootstraps; keys in `keymaps.lua`; then `rex config check && rex config reload`) |
 | Rex app settings | `home/.config/rex/macos-defaults.conf` (`dot update` writes defaults; relaunch Rex) |
+| macOS settings | `home/.config/macos/defaults.conf` (`macos_defaults` component; opt-in upstream preset in `defaults.reference.conf`) |
+| Dot CLI components | `dot/lib/components/<name>.sh` (`dot components`; `dot/tests/run-tests` runs shellcheck + bats) |
 | Upstream worktree helpers | `home/.config/fish/functions/{wt,wtd,wtcd,wtl,wtp,wtr}.fish` |
 | Starship prompt | `home/.config/starship.toml` |
 | Git config | `home/.config/git/config` |
@@ -85,10 +88,12 @@ macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Rex + Fish + Zed + Git wo
 ## COMMANDS
 
 ```bash
-dot init              # Full setup (brew, stow, Rex, Pi, CUA Driver, browse, ssh, font, fish)
-dot update            # Pull + brew upgrade + restow + Rex/CUA Driver/Pi updates
-dot doctor            # Health check
-dot stow              # Resymlink only
+dot init              # Full setup (every component in dot components)
+dot update            # Pull + update every component (--only/--skip/--dry-run)
+dot doctor            # Health check across all components
+dot components        # List managed components in run order
+dot stow              # Resymlink + Antigravity sync
+dot/tests/run-tests   # shellcheck + bats unit tests for dot/
 dot package add X     # Add + install package
 dot benchmark-shell   # Fish startup perf
 dot gen-ssh-key       # Generate ed25519 key by email domain
