@@ -39,6 +39,16 @@
       "sourceUrl": "https://github.com/emilkowalski/skills.git",
       "updatedAt": "2026-12-02T08:54:59.548Z"
     },
+    "ask-emil": {
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "installedAt": "2026-12-06T12:26:55.000Z",
+      "skillFolderHash": "2e56dd6173cb4f0f9e13c69d0c4d4eb80d6f5404",
+      "skillPath": "skills/ask-emil/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/emilkowalski/skills.git",
+      "updatedAt": "2026-12-06T12:26:55.000Z"
+    },
     "better-accessibility": {
       "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
       "installedAt": "2026-10-02T13:56:02.115Z",
@@ -159,6 +169,16 @@
       "updatedAt": "2026-12-02T08:54:47.026Z",
       "wellKnownDigest": "sha256:f920f63ab51cd09ea1e596aa579b556da19c45c390de9cef03f3f6422639b737"
     },
+    "emil-design-eng": {
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "installedAt": "2026-12-06T12:16:33.000Z",
+      "skillFolderHash": "8086a08e5ebde316c4b9226764f1f2196e1869fa",
+      "skillPath": "skills/emil-design-eng/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/emilkowalski/skills.git",
+      "updatedAt": "2026-12-06T12:16:33.000Z"
+    },
     "explain-interface": {
       "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
       "installedAt": "2026-10-02T13:56:02.119Z",
@@ -178,6 +198,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/emilkowalski/skills.git",
       "updatedAt": "2026-12-02T08:54:59.453Z"
+    },
+    "fix-layout-shift": {
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "installedAt": "2026-12-06T12:16:33.000Z",
+      "skillFolderHash": "baab44b7bdb40f6d551fc18e08ccaf787809a932",
+      "skillPath": "skills/fix-layout-shift/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/emilkowalski/skills.git",
+      "updatedAt": "2026-12-06T12:16:33.000Z"
     },
     "full-stop": {
       "installedAt": "2026-10-27T00:00:00.000Z",
@@ -218,6 +248,16 @@
       "sourceUrl": "https://github.com/jakubkrehel/skills.git",
       "updatedAt": "2026-12-02T08:54:59.940Z"
     },
+    "learn-taste": {
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "installedAt": "2026-12-06T12:16:33.000Z",
+      "skillFolderHash": "4d26b3fcff1c91b4fa82709839ca2f7f3e479c93",
+      "skillPath": "skills/learn-taste/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/emilkowalski/skills.git",
+      "updatedAt": "2026-12-06T12:16:33.000Z"
+    },
     "leaving-pr-comments": {
       "installedAt": "2026-10-27T00:00:00.000Z",
       "skillFolderHash": "3905d758fb70b4e660038456f86ac02343a3dedf",
@@ -245,6 +285,136 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/t3dotgg/tstack.git",
       "updatedAt": "2026-10-27T01:27:19-07:00"
+    },
+    "paper-ds-canvas": {
+      "commit": "45241e445d52c1695b6c61d80a30eb05fae13ca1",
+      "installedAt": "2026-12-03T13:56:45.293Z",
+      "skillFolderHash": "c4c52f647b8d63720cae5e3d4df70f6d39f5d6ae",
+      "skillPath": "skills/paper-ds-canvas/SKILL.md",
+      "source": "jal-co/jalco-paper-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jal-co/jalco-paper-skills.git",
+      "updatedAt": "2026-12-03T13:56:45.293Z"
+    },
+    "paper-ds-components": {
+      "commit": "45241e445d52c1695b6c61d80a30eb05fae13ca1",
+      "installedAt": "2026-12-03T13:56:45.297Z",
+      "skillFolderHash": "b94aa19d2829219c03d58c01d6290f2f5f885781",
+      "skillPath": "skills/paper-ds-components/SKILL.md",
+      "source": "jal-co/jalco-paper-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jal-co/jalco-paper-skills.git",
+      "updatedAt": "2026-12-03T13:56:45.297Z"
+    },
+    "paper-ds-iterate": {
+      "commit": "45241e445d52c1695b6c61d80a30eb05fae13ca1",
+      "installedAt": "2026-12-03T13:56:45.298Z",
+      "skillFolderHash": "9a73b899ab79ce9118a2abb8cec416a5a90b54cf",
+      "skillPath": "skills/paper-ds-iterate/SKILL.md",
+      "source": "jal-co/jalco-paper-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jal-co/jalco-paper-skills.git",
+      "updatedAt": "2026-12-03T13:56:45.298Z"
+    },
+    "paper-ds-land": {
+      "commit": "45241e445d52c1695b6c61d80a30eb05fae13ca1",
+      "installedAt": "2026-12-03T13:56:45.300Z",
+      "skillFolderHash": "04528577b36e529953f014b8920cf7a21788bc0a",
+      "skillPath": "skills/paper-ds-land/SKILL.md",
+      "source": "jal-co/jalco-paper-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jal-co/jalco-paper-skills.git",
+      "updatedAt": "2026-12-03T13:56:45.300Z"
+    },
+    "paper-ds-manage": {
+      "commit": "45241e445d52c1695b6c61d80a30eb05fae13ca1",
+      "installedAt": "2026-12-03T13:56:45.301Z",
+      "skillFolderHash": "ba6d9176b4941c29d1f189c689a9e75dad67365b",
+      "skillPath": "skills/paper-ds-manage/SKILL.md",
+      "source": "jal-co/jalco-paper-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jal-co/jalco-paper-skills.git",
+      "updatedAt": "2026-12-03T13:56:45.301Z"
+    },
+    "paper-ds-options": {
+      "commit": "45241e445d52c1695b6c61d80a30eb05fae13ca1",
+      "installedAt": "2026-12-03T13:56:45.303Z",
+      "skillFolderHash": "43bc7854bf21f9c5531683ed7d7def0d7f2d8343",
+      "skillPath": "skills/paper-ds-options/SKILL.md",
+      "source": "jal-co/jalco-paper-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jal-co/jalco-paper-skills.git",
+      "updatedAt": "2026-12-03T13:56:45.303Z"
+    },
+    "paper-ds-options-block": {
+      "commit": "45241e445d52c1695b6c61d80a30eb05fae13ca1",
+      "installedAt": "2026-12-03T13:56:45.304Z",
+      "skillFolderHash": "6b28c25f351b9d108cfa55b706716f024cdcdc1a",
+      "skillPath": "skills/paper-ds-options-block/SKILL.md",
+      "source": "jal-co/jalco-paper-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jal-co/jalco-paper-skills.git",
+      "updatedAt": "2026-12-03T13:56:45.304Z"
+    },
+    "paper-ds-options-component": {
+      "commit": "45241e445d52c1695b6c61d80a30eb05fae13ca1",
+      "installedAt": "2026-12-03T13:56:45.305Z",
+      "skillFolderHash": "2d18ce981d19f89c9463d3ed928e16c8002f55ac",
+      "skillPath": "skills/paper-ds-options-component/SKILL.md",
+      "source": "jal-co/jalco-paper-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jal-co/jalco-paper-skills.git",
+      "updatedAt": "2026-12-03T13:56:45.305Z"
+    },
+    "paper-ds-options-page": {
+      "commit": "45241e445d52c1695b6c61d80a30eb05fae13ca1",
+      "installedAt": "2026-12-03T13:56:45.307Z",
+      "skillFolderHash": "fab612c1409afdbda4e54a646f6bebcb804d04ea",
+      "skillPath": "skills/paper-ds-options-page/SKILL.md",
+      "source": "jal-co/jalco-paper-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jal-co/jalco-paper-skills.git",
+      "updatedAt": "2026-12-03T13:56:45.307Z"
+    },
+    "paper-ds-pages": {
+      "commit": "45241e445d52c1695b6c61d80a30eb05fae13ca1",
+      "installedAt": "2026-12-03T13:56:45.308Z",
+      "skillFolderHash": "32b94a558974dfc2390cc2045811aaa148e461f1",
+      "skillPath": "skills/paper-ds-pages/SKILL.md",
+      "source": "jal-co/jalco-paper-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jal-co/jalco-paper-skills.git",
+      "updatedAt": "2026-12-03T13:56:45.308Z"
+    },
+    "paper-ds-review": {
+      "commit": "45241e445d52c1695b6c61d80a30eb05fae13ca1",
+      "installedAt": "2026-12-03T13:56:45.309Z",
+      "skillFolderHash": "0787a92a0f2c406f0da503572bc9eae447d0a9e1",
+      "skillPath": "skills/paper-ds-review/SKILL.md",
+      "source": "jal-co/jalco-paper-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jal-co/jalco-paper-skills.git",
+      "updatedAt": "2026-12-03T13:56:45.309Z"
+    },
+    "paper-ds-setup": {
+      "commit": "45241e445d52c1695b6c61d80a30eb05fae13ca1",
+      "installedAt": "2026-12-03T13:56:45.311Z",
+      "skillFolderHash": "b83dc682f3a58371f04e2966dd72c40e06a5d88b",
+      "skillPath": "skills/paper-ds-setup/SKILL.md",
+      "source": "jal-co/jalco-paper-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jal-co/jalco-paper-skills.git",
+      "updatedAt": "2026-12-03T13:56:45.311Z"
+    },
+    "paper-ds-tokens": {
+      "commit": "45241e445d52c1695b6c61d80a30eb05fae13ca1",
+      "installedAt": "2026-12-03T13:56:45.312Z",
+      "skillFolderHash": "8696aac04d90b26fbab584204d9db2bade347e64",
+      "skillPath": "skills/paper-ds-tokens/SKILL.md",
+      "source": "jal-co/jalco-paper-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jal-co/jalco-paper-skills.git",
+      "updatedAt": "2026-12-03T13:56:45.312Z"
     },
     "pick-ui-library": {
       "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
@@ -322,6 +492,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/cursor/plugins.git",
       "updatedAt": "2026-11-13T09:41:46.562Z"
+    },
+    "unslop-ui": {
+      "commit": "78cf65d311da128c7f0a9ea25f62731056834251",
+      "installedAt": "2026-12-03T12:48:24.760Z",
+      "skillFolderHash": "e483fa7080c50f9cfe03a33b946c42e8a7ca0f9c",
+      "skillPath": "skills/unslop-ui/SKILL.md",
+      "source": "felipebasurto/unslop-ui",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/felipebasurto/unslop-ui.git",
+      "updatedAt": "2026-12-03T12:48:24.760Z"
     },
     "variant": {
       "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",

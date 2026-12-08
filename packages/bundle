@@ -5,6 +5,7 @@ cask_args appdir: "/Applications"
 tap "abue-ammar/tinycast"
 
 brew "ast-grep"
+brew "bats-core"
 brew "btop"
 brew "cloc"
 brew "cmake"

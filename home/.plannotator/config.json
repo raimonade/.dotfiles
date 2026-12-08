@@ -18,8 +18,8 @@
   },
   "theme": {
     "mode": "system",
-    "light": "plannotator",
-    "dark": "plannotator"
+    "light": "plannotator-modern",
+    "dark": "plannotator-modern"
   },
   "inboxSound": {
     "dialogShownFor": "0.28.49"
@@ -38,7 +38,12 @@
     "shownAt": "2026-11-05T10:33:42.416Z"
   },
   "inboxTool": {
-    "pi": false
+    "pi": false,
+    "claude": false,
+    "codex": false,
+    "opencode": false,
+    "cursor": false,
+    "openclaw": false
   },
   "inboxAgentNotes": {
     "asked": [
@@ -71,5 +76,57 @@
   },
   "inboxThemeChooser": {
     "dueAt": "2026-11-13T14:14:15.257Z"
-  }
+  },
+  "favicon": "totman",
+  "autoUpdate": true,
+  "inboxReactionsSynced": true,
+  "inboxBoard": false,
+  "inboxSteps": true,
+  "inboxScheduledThreads": false,
+  "inboxCodeReview": true,
+  "inboxBro": true,
+  "inboxFloatDrafts": true,
+  "inboxCapabilityFlips": {
+    "decision_mode": {
+      "at": 0,
+      "by": null
+    }
+  },
+  "inboxRows": [
+    "smallNames"
+  ],
+  "inboxRowsRev": 9,
+  "inboxRowsDefaults": 2,
+  "inboxRowsPrev": [
+    "hideAgents",
+    "smallNames"
+  ],
+  "inboxRowsBy": null,
+  "inboxAgentStatus": true,
+  "inboxShowArchived": {
+    "on": false,
+    "rev": 2,
+    "by": "ibx_01M8HHKV0X677R6MAA65JXAJE7"
+  },
+  "inboxSidebar": {
+    "top": [
+      "search",
+      "new-message",
+      "inbox",
+      "board",
+      "scheduled",
+      "artifacts",
+      "reviews",
+      "drafts"
+    ],
+    "bottom": [
+      "copy-prompt",
+      "usage",
+      "settings"
+    ],
+    "hidden": [
+      "copy-prompt"
+    ]
+  },
+  "inboxSidebarRev": 1
 }

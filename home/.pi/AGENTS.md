@@ -12,7 +12,7 @@ Global Pi config, synced through dotfiles and stowed into `~/.pi`. npm workspace
 ├── package.json          # npm workspace root: agent/extensions/*
 ├── tsconfig.json         # strict TypeScript config for local extensions
 └── agent/
-    ├── settings.json     # provider/model/packages/skill disables
+    ├── settings.json     # provider/model/packages (gitignored: local per machine)
     ├── mcp.json          # MCP server definitions consumed by pi-mcp-adapter
     ├── cloak.json        # secret masking patterns
     ├── chains/           # reusable declarative pi-subagents workflows
@@ -78,7 +78,7 @@ npm run test:session-footer        # responsive footer tests only
 ## Gitignore pattern
 
 Most of `agent/` is gitignored by default. Tracked files are explicitly un-ignored:
-- `agent/settings.json`, `agent/cloak.json`, `agent/mcp.json`, `agent/tsconfig.json`, `agent/package.json`
+- `agent/cloak.json`, `agent/mcp.json`, `agent/tsconfig.json`, `agent/package.json` (`agent/settings.json` is gitignored/local per machine)
 - `agent/extensions/**` (but `node_modules/` within are re-ignored)
 - `agent/chains/**`
 - `agent/themes/*.json`

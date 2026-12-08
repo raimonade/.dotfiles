@@ -16,9 +16,9 @@
     "test:git-browse": "npm run test --workspace=pi-git-browse-extension"
   },
   "dependencies": {
-    "@earendil-works/pi-ai": "^1.3.0",
-    "@earendil-works/pi-coding-agent": "^1.3.0",
-    "@earendil-works/pi-tui": "^1.3.0",
+    "@earendil-works/pi-ai": "^1.8.0",
+    "@earendil-works/pi-coding-agent": "^1.8.0",
+    "@earendil-works/pi-tui": "^1.8.0",
     "typebox": "^1.1.38"
   }
 }
