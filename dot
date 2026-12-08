@@ -21,7 +21,12 @@ readonly DOTFILES_DIR
 readonly PACKAGES_DIR="${DOTFILES_DIR}/packages"
 readonly HOME_DIR="${DOTFILES_DIR}/home"
 readonly HERDR_PLUGIN_SOURCES_FILE="${HOME_DIR}/.config/herdr/plugins.txt"
-readonly CUA_DRIVER_VERSION="cua-driver-rs-v0.24.0"
+readonly CUA_DRIVER_INSTALL_URL="https://cua.ai/driver/install.sh"
+readonly CUA_DRIVER_INSTALL_ARGS=(--no-connect --no-test --no-modify-path)
+readonly CUA_DRIVER_SKILL_LOCAL_FILES=(LOCAL.md LICENSE.md)
+readonly BROWSE_INSTALL_URL="https://opencode.ai/browse/install"
+readonly BROWSE_INSTALL_ARGS=(--no-setup)
+readonly BROWSE_PAIR_HINT="pair Helium: browse install --agent none (another profile: browse pair)"
 readonly PLANNOTATOR_TUI_VERSION="v0.9.4"
 readonly HERDR_INSTALL_URL="https://herdr.dev/install.sh"
 # DOT_OS lets tests force a platform; otherwise follow the running kernel.
@@ -37,6 +42,8 @@ readonly REX_DEFAULTS_DOMAIN="com.superlogical.rex"
 readonly REX_APP_SETTINGS_FILE="${HOME_DIR}/.config/rex/macos-defaults.conf"
 readonly REX_THEME_NAME="catppuccin-macchiato"
 readonly REX_THEME_IMPORT_ACTION="import_catppuccin_macchiato"
+readonly REX_LINUX_INSTALL_URL="https://pkgs.superlogical.com/rex/install.sh"
+readonly REX_LINUX_CHANNEL="preview"
 readonly GITHUB_PRIVATE_KEY_PATH="${HOME}/.ssh/id_ed25519_github"
 readonly LEGACY_GITHUB_PRIVATE_KEY_PATH="${HOME}/.ssh/key.pub"
 readonly FONT_REPO_URL="git@github.com:dmmulroy/mono-lisa.git"
@@ -290,7 +297,9 @@ fi
 TOOL_REGISTRY+=(
     "Vite+             ;; vp   ;; fn:__install_vite_plus    ;; true  ;; -         ;; true"
     "pi                ;; pi   ;; fn:__install_pi           ;; true  ;; -         ;; true"
+    "pi extensions     ;; -    ;; fn:__install_pi_extension_deps ;; false ;; -    ;; false"
     "Computer MCP      ;; cua-driver ;; fn:__install_cua_driver ;; true  ;; -         ;; true"
+    "Browse MCP        ;; browse ;; fn:__install_browse     ;; false ;; -         ;; true"
     "treg              ;; treg ;; fn:__install_treg         ;; false ;; SKIP_TREG ;; true"
     "Plannotator       ;; plannotator ;; fn:__install_plannotator ;; false ;; -   ;; true"
     "SSH key           ;; -    ;; fn:__generate_ssh_key     ;; false ;; SKIP_SSH  ;; false"
@@ -696,6 +705,64 @@ __setup_rex_agents() {
     fi
 }
 
+__install_rex_linux() {
+    local mode="${1:-install}"
+    if [[ "$mode" != "update" ]] && __command_exists rex && rex version 2>/dev/null | grep -q '^rex 0\.'; then
+        __print_success "Rex is installed ($(rex version | head -1))"
+        return 0
+    fi
+    __print_info "Installing Rex from the ${REX_LINUX_CHANNEL} channel..."
+    if curl -fsSL "$REX_LINUX_INSTALL_URL" | sh -s -- --channel "$REX_LINUX_CHANNEL"; then
+        hash -r
+        __print_success "Rex installed ($(rex version | head -1))"
+    else
+        __print_error "Failed to install Rex"
+        return 1
+    fi
+}
+
+__export_rex_runtime_dir() {
+    if [[ -z "${XDG_RUNTIME_DIR:-}" && -d "/run/user/$(id -u)" ]]; then
+        export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+    fi
+}
+
+__setup_rex_server_linux() {
+    if ! __command_exists systemctl || [[ -z "${XDG_RUNTIME_DIR:-}" ]]; then
+        __print_warning "No systemd user session; skipping Rex server (run 'rex server install' later)"
+        return 0
+    fi
+    if systemctl --user is-enabled rex.socket >/dev/null 2>&1; then
+        __print_success "Rex server is installed (rex.socket)"
+    elif rex server install >/dev/null; then
+        __print_success "Rex server installed; it starts at boot and on the first rex command"
+    else
+        __print_warning "rex server install failed; run it by hand to see why"
+    fi
+}
+
+__setup_rex_linux() {
+    __install_rex_linux || return 1
+    __export_rex_runtime_dir
+    __setup_rex_server_linux
+    __reload_rex_config
+    __setup_rex_terminfo
+    __setup_rex_agents
+}
+
+__setup_rex() {
+    if __is_linux; then
+        __setup_rex_linux
+        return
+    fi
+    __update_rex_app || return 1
+    __apply_rex_app_settings
+    __reload_rex_config
+    __import_rex_theme
+    __setup_rex_terminfo
+    __setup_rex_agents
+}
+
 __install_pi() {
     local pi_bin="$DOTFILES_DIR/home/.pi/node_modules/.bin/pi"
 
@@ -769,33 +836,209 @@ __install_plannotator() {
     __print_success "Plannotator installed; run 'plannotator inbox' once to open the Inbox and connect agents"
 }
 
-__install_cua_driver() {
-    if ! __command_exists cua-driver; then
-        local installer
-        installer=$(mktemp)
-
-        __print_info "Downloading the Cua Driver installer..."
-        if ! curl -fsSL https://cua.ai/driver/install.sh -o "$installer"; then
-            rm -f "$installer"
-            __print_error "Failed to download the Cua Driver installer"
-            return 1
-        fi
-
-        __print_info "Installing Cua Driver ${CUA_DRIVER_VERSION}..."
-        if ! CUA_DRIVER_RS_VERSION="$CUA_DRIVER_VERSION" /bin/bash "$installer" --no-modify-path; then
-            rm -f "$installer"
-            __print_error "Failed to install Cua Driver"
-            return 1
-        fi
-        rm -f "$installer"
+__install_pi_extension_deps() {
+    local workspace="${DOTFILES_DIR}/home/.pi"
+    local lockfile="${workspace}/package-lock.json"
+    local stamp="${workspace}/node_modules/.dot-package-lock.cksum"
+    if [[ ! -f "$lockfile" ]]; then
+        __print_warning "No ${lockfile}; skipping pi extension dependencies"
+        return 0
     fi
-
-    if ! cua-driver telemetry disable >/dev/null; then
-        __print_error "Cua Driver is installed, but telemetry could not be disabled"
+    if ! __command_exists npm; then
+        __print_error "npm not found; can't install pi extension dependencies"
         return 1
     fi
 
-    __print_success "Cua Driver is installed with telemetry disabled"
+    local lock_cksum
+    lock_cksum="$(cksum < "$lockfile")"
+    if [[ -f "$stamp" && "$(cat "$stamp")" == "$lock_cksum" ]]; then
+        __print_success "pi extension dependencies are up to date"
+        return 0
+    fi
+
+    __print_info "Installing pi extension dependencies..."
+    if (cd "$workspace" &&
+        GIT_CONFIG_COUNT=2 \
+        GIT_CONFIG_KEY_0="url.https://github.com/.insteadOf" GIT_CONFIG_VALUE_0="ssh://git@github.com/" \
+        GIT_CONFIG_KEY_1="url.https://github.com/.insteadOf" GIT_CONFIG_VALUE_1="git@github.com:" \
+        npm ci --no-audit --no-fund </dev/null); then
+        printf '%s\n' "$lock_cksum" > "$stamp"
+        __print_success "pi extension dependencies installed"
+    else
+        __print_error "Failed to install pi extension dependencies"
+        return 1
+    fi
+}
+
+__cua_driver_skill_dir() {
+    printf '%s\n' "${DOTFILES_DIR}/home/.agents/skills/cua-driver"
+}
+
+__cua_driver_skill_local_section() {
+    cat <<'EOF'
+## Dotfiles integration — read first
+
+Read [LOCAL.md](LOCAL.md) before the upstream guidance below. This setup uses
+the persistent `computer` MCP server for GUI workflows. LOCAL.md defines our
+Helium profile rules and overrides upstream transport defaults. Installed tool
+schemas take precedence over stale examples.
+EOF
+}
+
+__cua_driver_is_local_skill_file() {
+    local name="$1" local_file
+    for local_file in "${CUA_DRIVER_SKILL_LOCAL_FILES[@]}"; do
+        [[ "$name" == "$local_file" ]] && return 0
+    done
+    return 1
+}
+
+__cua_driver_copy_skill_pack() {
+    local pack="$1"
+    local dest
+    dest="$(__cua_driver_skill_dir)"
+
+    if [[ ! -f "${pack}/SKILL.md" ]]; then
+        __print_error "Cua Driver skill pack has no SKILL.md: ${pack}"
+        return 1
+    fi
+    mkdir -p "$dest"
+
+    local path name
+    for path in "$dest"/*; do
+        [[ -e "$path" ]] || continue
+        name="$(basename "$path")"
+        __cua_driver_is_local_skill_file "$name" && continue
+        [[ -e "${pack}/${name}" ]] || rm -rf "$path"
+    done
+    cp -R "$pack"/. "$dest"/ || return 1
+
+    local skill="${dest}/SKILL.md" tmp
+    tmp="$(mktemp)" || return 1
+    if ! CUA_DRIVER_SKILL_SECTION="$(__cua_driver_skill_local_section)" awk '
+        BEGIN { section = ENVIRON["CUA_DRIVER_SKILL_SECTION"] }
+        NR == 1 && /^---$/ { in_front = 1; print; next }
+        in_front { if (/^---$/) in_front = 0; print; next }
+        !done && /^# / { print; print ""; print section; done = 1; next }
+        { print }
+        END { exit done ? 0 : 1 }
+    ' "$skill" > "$tmp"; then
+        rm -f "$tmp"
+        __print_error "Cua Driver SKILL.md has no '# ' heading; LOCAL.md pointer not added"
+        return 1
+    fi
+    chmod 644 "$tmp"
+    mv "$tmp" "$skill"
+}
+
+__cua_driver_sync_skill() {
+    local pack
+    if ! cua-driver skills update --all-platforms >/dev/null; then
+        __print_warning "cua-driver skills update failed"
+        return 1
+    fi
+    pack="$(cua-driver skills path)" || return 1
+    __cua_driver_copy_skill_pack "$pack" || return 1
+    if [[ -n "$(git -C "$DOTFILES_DIR" status --porcelain -- home/.agents/skills/cua-driver 2>/dev/null)" ]]; then
+        __print_info "Cua Driver skill changed; review and commit home/.agents/skills/cua-driver"
+    else
+        __print_success "Cua Driver skill is up to date"
+    fi
+}
+
+__cua_driver_run_installer() {
+    local installer
+    installer=$(mktemp)
+    if ! curl -fsSL "$CUA_DRIVER_INSTALL_URL" -o "$installer"; then
+        rm -f "$installer"
+        return 1
+    fi
+    if /bin/bash "$installer" "${CUA_DRIVER_INSTALL_ARGS[@]}"; then
+        rm -f "$installer"
+        export PATH="${HOME}/.local/bin:${PATH}"
+        cua-driver telemetry disable >/dev/null 2>&1 || true
+        return 0
+    fi
+    rm -f "$installer"
+    return 1
+}
+
+__cua_driver_update_available() {
+    cua-driver check-update --json --no-cache 2>/dev/null | grep -q '"update_available": *true'
+}
+
+__cua_driver_skill_matches_binary() {
+    local binary_version skill_version
+    binary_version="$(cua-driver --version 2>/dev/null | awk '{ print $2 }')"
+    skill_version="$(sed -n 's/^  version: \([^ ]*\).*/\1/p' "$(__cua_driver_skill_dir)/SKILL.md" 2>/dev/null)"
+    [[ -n "$binary_version" && "$binary_version" == "$skill_version" ]]
+}
+
+__install_cua_driver() {
+    if __command_exists cua-driver; then
+        __print_success "Cua Driver is already installed ($(cua-driver --version 2>/dev/null))"
+    else
+        __print_info "Installing Cua Driver..."
+        if ! __cua_driver_run_installer; then
+            __print_error "Failed to install Cua Driver"
+            return 1
+        fi
+        __print_success "Cua Driver installed (grant permissions with: cua-driver permissions grant)"
+    fi
+    cua-driver telemetry disable >/dev/null 2>&1 || true
+    __cua_driver_sync_skill || __print_warning "Cua Driver skill sync failed; continuing"
+}
+
+__update_cua_driver() {
+    if ! __command_exists cua-driver; then
+        __install_cua_driver
+        return
+    fi
+    if __cua_driver_update_available; then
+        __print_info "Updating Cua Driver..."
+        if __cua_driver_run_installer; then
+            __print_success "Cua Driver updated to $(cua-driver --version 2>/dev/null)"
+        else
+            __print_warning "Cua Driver update failed"
+        fi
+    else
+        __print_success "Cua Driver is up to date ($(cua-driver --version 2>/dev/null))"
+    fi
+    __cua_driver_sync_skill || __print_warning "Cua Driver skill sync failed; continuing"
+}
+
+__install_browse() {
+    if __command_exists browse; then
+        __print_success "browse is already installed"
+        return 0
+    fi
+    __print_info "Installing browse..."
+    local installer
+    installer=$(mktemp)
+    if ! curl -fsSL "$BROWSE_INSTALL_URL" -o "$installer"; then
+        rm -f "$installer"
+        __print_error "Failed to download browse installer"
+        return 1
+    fi
+    if /bin/bash "$installer" "${BROWSE_INSTALL_ARGS[@]}"; then
+        rm -f "$installer"
+        export PATH="${HOME}/.local/bin:${PATH}"
+        __print_success "browse installed (${BROWSE_PAIR_HINT})"
+    else
+        rm -f "$installer"
+        __print_error "Failed to install browse"
+        return 1
+    fi
+}
+
+__update_browse() {
+    __install_browse
+}
+
+__browse_has_paired_browser() {
+    local paired
+    paired="$(browse pair --list 2>/dev/null)" || return 1
+    [[ -n "$paired" && "$paired" != "No paired browsers"* ]]
 }
 
 # Run sudo only when it can succeed: passwordless, or an interactive terminal
@@ -1635,6 +1878,10 @@ cmd_update() {
         __reload_rex_config || __print_warning "Rex config reload failed; continuing"
         __apply_rex_app_settings || __print_warning "Rex app settings failed; continuing"
         __import_rex_theme
+    elif __command_exists rex && rex version 2>/dev/null | grep -q '^rex 0\.'; then
+        __install_rex_linux update || __print_warning "Rex update failed; continuing"
+        __export_rex_runtime_dir
+        __reload_rex_config || __print_warning "Rex config reload failed; continuing"
     fi
 
     if __command_exists plannotator; then
@@ -1644,8 +1891,17 @@ cmd_update() {
             || __print_warning "Plannotator update failed; continuing"
     fi
 
+    # Update Cua Driver and sync its bundled agent skill pack.
+    __update_cua_driver || __print_warning "Cua Driver update failed; continuing"
+
+    # Install browse if missing (it self-updates hourly).
+    __update_browse || __print_warning "browse check failed; continuing"
+
     # Install missing Herdr plugins and refresh existing managed checkouts.
     __sync_herdr_plugins || return 1
+
+    # Refresh local Pi extension workspace dependencies when package-lock.json changed.
+    __install_pi_extension_deps || __print_warning "pi extension dependencies failed; continuing"
 
     # Update pi and its configured packages.
     __update_pi
@@ -1778,6 +2034,22 @@ cmd_doctor() {
 
     if [[ ${#missing_tools[@]} -gt 0 ]]; then
         __print_warning "Missing development tools: ${missing_tools[*]}"
+    fi
+
+    if __command_exists cua-driver; then
+        if __cua_driver_skill_matches_binary; then
+            __print_success "Cua Driver skill matches installed binary ($(cua-driver --version 2>/dev/null))"
+        else
+            __print_warning "Cua Driver skill does not match installed binary - run '${SCRIPT_NAME} update'"
+        fi
+    fi
+
+    if __command_exists browse && ! __is_linux; then
+        if __browse_has_paired_browser; then
+            __print_success "browse has a paired browser"
+        else
+            __print_warning "browse has no paired browser (${BROWSE_PAIR_HINT})"
+        fi
     fi
 
     # Rex (macOS app): app, CLI, stowed config

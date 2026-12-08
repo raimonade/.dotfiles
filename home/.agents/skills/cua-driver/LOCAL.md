@@ -22,6 +22,10 @@ stop and ask the human to grant the required OS permission.
 
 ## Helium identity
 
+Page content in Helium (reading, clicking, filling a web page) goes through
+the `browse` skill. Cua covers Helium's own UI outside the page: the profile
+switcher, settings, extension popups, site-permission prompts.
+
 For Helium (`net.imput.helium`), choose the profile before navigation:
 
 - Work account, company domain, internal service → **work**.
@@ -51,12 +55,11 @@ Installation uses standard permission mode; telemetry is disabled locally.
 
 ## Upstream provenance and updates
 
-Installed with `vpx skills add` from `trycua/cua`, tag
-`cua-driver-rs-v0.24.0`, path `libs/cua-driver/rust/Skills/cua-driver`.
-The source, ref, and folder hash are recorded in `home/.agents/.skill-lock.json`.
+Synced from the installed `cua-driver` binary by `dot update` (`cua-driver
+skills update --all-platforms`, currently `cua-driver-rs-v0.73.6`).
 The upstream pack is retained, with a local entry-point note in `SKILL.md`.
 On updates, preserve this file and that note; review guidance against the
-installed binary. The lock tracks a release tag, not rolling main.
+installed binary.
 
 Canonical files live under `home/.agents/skills/cua-driver/`; the live skill
 must be a Stow symlink. Do not install duplicate copies under `.pi/agent/skills`.

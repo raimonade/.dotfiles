@@ -14,17 +14,17 @@ Global Pi config, synced through dotfiles and stowed into `~/.pi`. npm workspace
 └── agent/
     ├── settings.json     # provider/model/packages/skill disables
     ├── mcp.json          # MCP server definitions consumed by pi-mcp-adapter
-    ├── cloudflare-deployment-allowlist.json # explicit deploy policy; deny-all by default
     ├── cloak.json        # secret masking patterns
     ├── chains/           # reusable declarative pi-subagents workflows
     ├── extensions/       # local TypeScript extensions and workspace packages
     │   ├── git-browse/         # /browse command: open or copy git forge URLs
     │   ├── mpl/                # codemode tool mpl_render: matplotlib-style charts (github:ivarvong/mpl)
     │   ├── pi-cloak/           # secret cloaking extension
+    │   ├── rex-transfer.ts     # /transfer: pi half of Rex's "Transfer pi Session to Host…"
     │   ├── session-finder/     # /find and /find-all: Telescope-style Pi session search
     │   ├── session-footer/     # responsive session telemetry footer
     │   ├── todos/              # file-backed todo tool
-    │   └── *.ts                # standalone extensions and deployment guards
+    │   └── *.ts                # standalone extensions
     └── skills/           # unique Pi-owned links only; ignored by git
 ```
 
@@ -78,7 +78,7 @@ npm run test:session-footer        # responsive footer tests only
 ## Gitignore pattern
 
 Most of `agent/` is gitignored by default. Tracked files are explicitly un-ignored:
-- `agent/settings.json`, `agent/cloak.json`, `agent/mcp.json`, `agent/cloudflare-deployment-allowlist.json`, `agent/tsconfig.json`, `agent/package.json`
+- `agent/settings.json`, `agent/cloak.json`, `agent/mcp.json`, `agent/tsconfig.json`, `agent/package.json`
 - `agent/extensions/**` (but `node_modules/` within are re-ignored)
 - `agent/chains/**`
 - `agent/themes/*.json`
