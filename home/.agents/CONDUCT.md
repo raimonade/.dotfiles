@@ -2,7 +2,7 @@
 
 How to work, for every coding agent on every project. Local repo rules win. `~/.agents/POLICY.md` governs how much to build.
 
-The always-on subset lives between `<!-- BEGIN/END agent-conduct-essentials -->` markers in `~/.claude/CLAUDE.md`, `~/.pi/agent/AGENTS.md`, and `~/.agents/GEMINI.md`. Edit all three together; `dot doctor` reports drift. This file holds only what the block leaves out.
+The always-on subset lives in `home/.agents/BASE.md` (rendered with `home/.agents/hosts/{claude,gemini,pi}.md` into `~/.claude/CLAUDE.md`, `~/.pi/agent/AGENTS.md`, and `~/.agents/GEMINI.md` by `dot stow`; `dot doctor` reports drift). This file holds only what the base leaves out.
 
 ## Delivery
 

@@ -131,5 +131,6 @@ wtr <directory>       # Upstream: remove worktree and delete branch
 - Starship `command_timeout = 2000` because some node shims are slow
 - `secrets.fish` is gitignored — contains env tokens for work services
 - `.pi/agent/*` mostly gitignored; extensions and customization files are selectively unignored, while generated Pi skill links stay untracked
-- Global agent instructions (`home/.claude/CLAUDE.md`, `home/.pi/agent/AGENTS.md`, `home/.agents/GEMINI.md`) share five marked blocks verified by `dot doctor`. `~/.claude/CLAUDE.md` is a copied file (not a symlink) so Claude/TraceDecay writes do not dirty the repo; after editing `home/.claude/CLAUDE.md`, copy it to `~/.claude/CLAUDE.md` and run `dot doctor`.
+- Global agent instructions (`home/.claude/CLAUDE.md`, `home/.pi/agent/AGENTS.md`, `home/.agents/GEMINI.md`) are rendered from `home/.agents/BASE.md` + `home/.agents/hosts/{claude,gemini,pi}.md` by `dot stow` (which also syncs the copied live `~/.claude/CLAUDE.md`) and verified by `dot doctor`.
+- Remote skill user-only overrides live in `home/.agents/skill-policy.json` and are reapplied automatically by `dot update --only remote_skills` and checked by `dot doctor`.
 - Periodic Rex config API check: inspect `strings "/Applications/Rex.app/Contents/MacOS/Rex" | grep '^Workspace\.' | sort -u` against `home/.config/rex/macos-defaults.conf` when updating Rex.
