@@ -1,7 +1,6 @@
 {
   "env": {
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5[1m]",
-    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
     "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "40"
   },
   "attribution": {
@@ -104,34 +103,26 @@
       "Read(secrets/*)"
     ],
     "ask": [
-      "Bash(gh * approve*)",
-      "Bash(gh * close*)",
-      "Bash(gh * comment*)",
       "Bash(gh * delete*)",
-      "Bash(gh * edit*)",
-      "Bash(gh * merge*)",
-      "Bash(gh * reopen*)",
-      "Bash(gh * review*)",
-      "Bash(glab * approve*)",
-      "Bash(glab * close*)",
-      "Bash(glab * comment*)",
-      "Bash(glab * create*)",
       "Bash(glab * delete*)",
-      "Bash(glab * edit*)",
-      "Bash(glab * merge*)",
-      "Bash(glab * reopen*)",
-      "Bash(glab * review*)",
       "Bash(xargs:*)"
     ],
     "defaultMode": "auto"
   },
   "model": "claude-opus-5-5",
-  "skillOverrides": {
-    "codiff": "off",
-    "plannotator-setup-goal": "off",
-    "prompt-laboratory": "off"
-  },
   "hooks": {
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.claude/hooks/auto-approve-policy.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "Notification": [
       {
         "matcher": "*",
@@ -152,19 +143,6 @@
         ]
       }
     ],
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ ! -f \"$HOME/.claude/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.claude/skills/impeccable/scripts/impeccable\" hook",
-            "timeout": 5,
-            "statusMessage": "Checking UI changes"
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "matcher": "*",
@@ -174,29 +152,9 @@
             "command": "command -v afplay >/dev/null && afplay /System/Library/Sounds/Glass.aiff 2>/dev/null & true"
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ ! -f \"$HOME/.claude/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.claude/skills/impeccable/scripts/impeccable\" hook",
-            "timeout": 30,
-            "statusMessage": "Design deep pass"
-          }
-        ]
       }
     ],
     "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ ! -f \"$HOME/.claude/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.claude/skills/impeccable/scripts/impeccable\" hook",
-            "timeout": 5,
-            "statusMessage": "Preparing build session"
-          }
-        ]
-      },
       {
         "hooks": [
           {
@@ -241,13 +199,17 @@
       "$defaults",
       "Bash(vp run dev:*)",
       "Bash(vp install)",
-      "Bash(tracedecay tool:*)"
+      "Bash(tracedecay tool:*)",
+      "Bash(gh pr:*)",
+      "Bash(gh issue:*)",
+      "Bash(gh run:*)",
+      "Bash(gh api:*)",
+      "Bash(plannotator:*)"
     ],
     "soft_deny": [
       "$defaults",
       "Bash(az webapp delete:*)",
       "Bash(tofu apply:*)"
     ]
-  },
-  "advisorModel": "opus"
+  }
 }

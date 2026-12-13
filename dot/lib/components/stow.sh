@@ -7,7 +7,7 @@ __define_component stow all required "Stow dotfiles"
 # otherwise link the whole directory (~/.config -> repo) and every app's config
 # would land in this repo.
 STOW_SHARED_DIRECTORIES=(
-    .agents .claude .claude/agents .claude/commands .claude/rules .claude/skills
+    .agents .claude .claude/agents .claude/commands .claude/hooks .claude/rules .claude/skills
     .config .config/fish .config/ghostty .config/git
     .config/ripgrep .config/zed .cursor .local .local/bin
     .local/lib .plannotator
@@ -55,6 +55,17 @@ component_stow_check() {
     else
         __print_success "No uncommitted changes under home/"
     fi
+
+    # Check live ~/.claude/settings.json drift against repo (ignoring machine-local secrets/env).
+    local repo_settings="${HOME_DIR}/.claude/settings.json"
+    local live_settings="${HOME}/.claude/settings.json"
+    if [[ -f "$repo_settings" && -f "$live_settings" ]]; then
+        if cmp -s <(__claude_seed_view "$repo_settings") <(__claude_seed_view "$live_settings"); then
+            __print_success "Live ~/.claude/settings.json matches repo copy"
+        else
+            __print_warning "Live ${live_settings} differs from repo copy ${repo_settings}"
+        fi
+    fi
 }
 
 __clear_skill_overlay_collisions() {
@@ -97,7 +108,8 @@ __adopt_absolute_repo_links() {
 
 __claude_seed_view() {
     if [[ "$1" == *.json ]] && __command_exists jq; then
-        jq -S 'del(.autoMode.environment, .extraKnownMarketplaces.tracedecay, .tui)' "$1"
+        jq -S 'del(.autoMode.environment, .extraKnownMarketplaces.tracedecay, .tui)
+            | if .env then .env |= with_entries(select(.key | test("(_KEY|_TOKEN|_SECRET)$") | not)) else . end' "$1"
     else
         cat "$1"
     fi
@@ -286,6 +298,9 @@ __stow_dotfiles() {
     fi
     if stow -R -v -d "$DOTFILES_DIR" -t "$HOME" --ignore="$STOW_IGNORE_REGEX" home; then
         __print_success "Dotfiles stowed"
+        if declare -F __sync_agent_instructions >/dev/null 2>&1; then
+            __sync_agent_instructions
+        fi
         __seed_claude_user_files
         __merge_private_claude_settings
         __link_antigravity_skills
