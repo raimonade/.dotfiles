@@ -3,6 +3,7 @@ name: paper-ds-options
 description: Compare design directions or revisions of a real component, block, or page in Paper using its existing system and content. Choose the right comparison, preserve the baseline, capture draft lineage, and prepare survivors for focused iteration. Use for alternatives, variants, Current/Proposed comparisons, or stakeholder option sheets. Mobbin is optional.
 metadata:
   version: "0.2.0"
+disable-model-invocation: true
 ---
 
 # Compare before deciding

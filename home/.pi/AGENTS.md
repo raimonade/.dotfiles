@@ -70,7 +70,7 @@ npm run test:session-footer        # responsive footer tests only
 
 - Installing deps at workspace root for extension-specific needs (use per-package).
 - Committing `node_modules/` (gitignored per-extension).
-- Editing `agent/settings.json` outside dotfiles repo (stow overwrites).
+- Committing `agent/settings.json` (kept gitignored and local per machine).
 - Adding runtime state files to git (most of `agent/*` is gitignored; `agent/skills/` stays ignored).
 - Mirroring shared skills under `agent/skills/`; keep only unique Pi-owned integrations there.
 - Writing any private model/provider IDs into tests, fixtures, docs, examples, source comments, tracked configuration, or any other version-controlled file.

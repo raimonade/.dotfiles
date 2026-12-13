@@ -3,6 +3,7 @@ name: paper-ds-canvas
 description: Shared rules for drawing in Paper through the Paper MCP without breaking things. Load before any paper-ds skill writes to a Paper file, and whenever a Paper screenshot comes back blank, artboards overlap, a node ID lookup returns the wrong ID, or dark mode needs to be drawn.
 metadata:
   version: "0.2.0"
+disable-model-invocation: true
 ---
 
 # Paper canvas rules

@@ -3,6 +3,7 @@ name: paper-ds-pages
 description: Organize a Paper file into a predictable page structure for a design system, and audit an existing file for a better one. Use when the user asks to organize or clean up a Paper file, asks whether their pages are laid out well, or after setup creates new pages.
 metadata:
   version: "0.2.0"
+disable-model-invocation: true
 ---
 
 # Paper DS pages

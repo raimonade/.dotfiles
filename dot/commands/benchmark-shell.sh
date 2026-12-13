@@ -124,7 +124,7 @@ printf '%.3f', \$end - \$start;
         fi
         
         if [[ "$verbose" == true ]]; then
-            printf "  Run %2d: %.3f seconds\n" "$i" "$elapsed"
+            ( export LC_NUMERIC=C; printf "  Run %2d: %.3f seconds\n" "$i" "$elapsed" )
         fi
     done
     
@@ -168,16 +168,19 @@ printf '%.3f', \$end - \$start;
     echo "  Test: Empty script execution"
     echo ""
     
-    echo -e "${BOLD}Performance Results:${RESET}"
-    printf "  Average time: ${GREEN}%.3f${RESET} seconds\n" "$avg_time"
-    printf "  Fastest time: ${GREEN}%.3f${RESET} seconds\n" "$min_time"
-    printf "  Slowest time: ${YELLOW}%.3f${RESET} seconds\n" "$max_time"
-    
-    if command -v bc >/dev/null 2>&1; then
-        local range
-        range=$(echo "scale=3; $max_time - $min_time" | bc -l)
-        printf "  Time range:   ${CYAN}%.3f${RESET} seconds\n" "$range"
-    fi
+    (
+        export LC_NUMERIC=C
+        echo -e "${BOLD}Performance Results:${RESET}"
+        printf "  Average time: ${GREEN}%.3f${RESET} seconds\n" "$avg_time"
+        printf "  Fastest time: ${GREEN}%.3f${RESET} seconds\n" "$min_time"
+        printf "  Slowest time: ${YELLOW}%.3f${RESET} seconds\n" "$max_time"
+
+        if command -v bc >/dev/null 2>&1; then
+            local range
+            range=$(echo "scale=3; $max_time - $min_time" | bc -l)
+            printf "  Time range:   ${CYAN}%.3f${RESET} seconds\n" "$range"
+        fi
+    )
     
     echo ""
     echo -e "${BOLD}Performance Assessment:${RESET}"

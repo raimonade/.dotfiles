@@ -80,3 +80,25 @@ teardown() {
     rm -rf "${SKILLS}/beta"
     assert_fails __remote_skills_all_present
 }
+
+@test "reapplies userOnly frontmatter from skill-policy.json after upstream refresh" {
+    cat > "${DOTFILES_DIR}/home/.agents/skill-policy.json" <<'EOF'
+{"userOnly":["alpha"]}
+EOF
+    vpx() {
+        echo "HOME=${HOME} $*" >> "$VPX_CALLS"
+        cat > "${HOME}/.agents/skills/alpha/SKILL.md" <<'MD'
+---
+name: alpha
+description: Upstream refreshed alpha
+---
+Body
+MD
+    }
+    export -f vpx
+
+    run component_remote_skills_update
+    [ "$status" -eq 0 ]
+    __skill_is_user_only "${SKILLS}/alpha/SKILL.md"
+    __remote_skills_policy_satisfied
+}

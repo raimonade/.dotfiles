@@ -3,6 +3,7 @@ name: paper-ds-review
 description: Verify one real Paper design or revision against its system, states, widths, themes, and actual product context without inventing alternatives. Record the reviewed revision and evidence separately from approval or implementation. Use for review, critique, QA, in-context checks, or stakeholder sign-off of one subject.
 metadata:
   version: "0.2.0"
+disable-model-invocation: true
 ---
 
 # Check the subject in context

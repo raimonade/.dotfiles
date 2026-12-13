@@ -3,6 +3,7 @@ name: paper-ds-land
 description: Fold an approved Paper revision back into the design system and, when requested, the real component code. Preserve the previous version, update canonical artwork and usage guidance, verify code fidelity, and record approval separately from implementation. Use for adopt this option, make this the current component, implement these selected nodes, or land the approved design.
 metadata:
   version: "0.2.0"
+disable-model-invocation: true
 ---
 
 # Land an approved decision

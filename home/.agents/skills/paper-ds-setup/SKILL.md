@@ -3,6 +3,7 @@ name: paper-ds-setup
 description: Connect an existing design system to Paper so it can be maintained and iterated alongside the user. Identify source authority, supported themes, real assets, and compact sheet defaults; create Foundations, TEMPLATE, and a versioned project manifest. Use for first-time setup or reconnecting an existing file, not to restart ongoing work.
 metadata:
   version: "0.2.0"
+disable-model-invocation: true
 ---
 
 # Connect the real system

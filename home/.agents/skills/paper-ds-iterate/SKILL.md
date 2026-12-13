@@ -3,6 +3,7 @@ name: paper-ds-iterate
 description: Refine selected Paper components or nodes after feedback without restarting the exploration. Read the user's canvas edits, checkpoint revisions, preserve the current baseline, change only selected pieces, and verify survivors in context. Use for iterate on these nodes, keep this option, make it denser, use the actual Badge, or continue the next round.
 metadata:
   version: "0.2.0"
+disable-model-invocation: true
 ---
 
 # Iterate on the selected work

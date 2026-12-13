@@ -22,10 +22,10 @@ git clone https://github.com/raimonade/.dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 
 # Full setup (installs everything)
-./dot init
+./dot/bin/dot init
 
 # Or customize the installation
-./dot init --skip-ssh
+./dot/bin/dot init --skip-ssh
 ```
 
 After installation, the `dot` command will be available globally for ongoing management. Running `dot` without arguments shows help.
@@ -34,9 +34,9 @@ After installation, the `dot` command will be available globally for ongoing man
 
 ```
 ~/.dotfiles/
-├── dot                 # Main CLI tool
+├── dot/               # Modular CLI tool (dot/bin/dot)
 ├── home/              # Configuration files (stowed to ~)
-│   ├── .agents/       # Shared agent policy + canonical cross-agent skills
+│   ├── .agents/       # Shared agent policy (BASE.md + hosts/) + canonical cross-agent skills
 │   ├── .config/
 │   │   ├── fish/      # Fish shell configuration
 │   │   ├── git/       # Git configuration
@@ -47,7 +47,7 @@ After installation, the `dot` command will be available globally for ongoing man
 ├── packages/
 │   ├── bundle         # Base Brewfile
 │   └── bundle.work    # Work-specific packages
-├── CLAUDE.md          # Instructions for AI assistants
+├── AGENTS.md          # Instructions for AI assistants
 └── README.md          # This file
 ```
 

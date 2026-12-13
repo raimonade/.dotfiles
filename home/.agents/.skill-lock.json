@@ -417,15 +417,6 @@
       "sourceUrl": "https://github.com/emilkowalski/skills.git",
       "updatedAt": "2026-12-02T08:54:59.511Z"
     },
-    "plannotator-setup-goal": {
-      "installedAt": "2026-08-18T09:34:54.324Z",
-      "skillFolderHash": "29d5d60c2b8a88c1786d7bbdbbfa37e44b64f6a5",
-      "skillPath": "apps/skills/extra/plannotator-setup-goal/SKILL.md",
-      "source": "backnotprop/plannotator",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/backnotprop/plannotator.git",
-      "updatedAt": "2026-08-18T09:34:54.324Z"
-    },
     "pr-writing": {
       "installedAt": "2026-11-05T09:52:52.210Z",
       "skillFolderHash": "",
@@ -513,16 +504,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/jakubkrehel/skills.git",
       "updatedAt": "2026-12-02T08:55:00.015Z"
-    },
-    "write-discoverable-code": {
-      "installedAt": "2026-07-25T16:29:39.293Z",
-      "ref": "main",
-      "skillFolderHash": "209109d21718bff6da3ebd65dfee8de582ced0ab",
-      "skillPath": "write-discoverable-code/SKILL.md",
-      "source": "modem-dev/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/modem-dev/skills.git",
-      "updatedAt": "2026-07-25T16:29:39.293Z"
     }
   },
   "version": 3

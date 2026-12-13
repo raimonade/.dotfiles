@@ -3,6 +3,7 @@ name: paper-ds-tokens
 description: Maintain the design system's tokens between its chosen source and Paper without erasing user edits or revision history. Compare drift, sync code or Figma values, explicitly pull approved Paper changes back to source, or generate a new system when requested. Use when tokens change, a theme drifts, or components need checking under a shared token revision.
 metadata:
   version: "0.2.0"
+disable-model-invocation: true
 ---
 
 # Maintain the token source

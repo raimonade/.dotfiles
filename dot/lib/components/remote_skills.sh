@@ -1,12 +1,9 @@
 # Remote agent skills: skills in home/.agents/skills that were installed with
 # `vpx skills add -g` and are tracked in home/.agents/.skill-lock.json.
 # `dot update` refreshes them with the skills CLI (`vpx skills update -g`),
-# then copies the result into the repo; commit the diff afterwards.
-#
-# The CLI replaces ~/.agents/skills/<name> with a real directory, which breaks
-# the stow symlink into this repo. So it runs against a scratch HOME holding a
-# copy of the lock file and of the repo skills, and only the repo copies and
-# the lock file are written back. The live symlinks are never touched.
+# copies the result into the repo, and reapplies home/.agents/skill-policy.json
+# (`disable-model-invocation: true` for user-only skills) so upstream refreshes
+# never re-bloat the always-loaded skill catalog.
 __define_component remote_skills all optional "Remote agent skills"
 
 # Lock entries that another component keeps in sync (cua_driver adds LOCAL.md
@@ -19,6 +16,10 @@ __remote_skills_dir() {
 
 __remote_skills_lock_file() {
     printf '%s\n' "${DOTFILES_DIR}/home/.agents/.skill-lock.json"
+}
+
+__remote_skills_policy_file() {
+    printf '%s\n' "${DOTFILES_DIR}/home/.agents/skill-policy.json"
 }
 
 __remote_skills_is_managed_elsewhere() {
@@ -37,6 +38,67 @@ __remote_skills_names() {
     jq -r '.skills | keys[]' "$lock" | while IFS= read -r name; do
         __remote_skills_is_managed_elsewhere "$name" || printf '%s\n' "$name"
     done
+}
+
+# Print skill names that must carry `disable-model-invocation: true`.
+__remote_skills_user_only_names() {
+    local policy
+    policy="$(__remote_skills_policy_file)"
+    [[ -f "$policy" ]] || return 0
+    jq -r '.userOnly[]? // empty' "$policy"
+}
+
+# Ensure a SKILL.md has `disable-model-invocation: true` in its YAML frontmatter.
+__skill_ensure_user_only() {
+    local file="$1"
+    [[ -f "$file" ]] || return 0
+    awk '
+        NR == 1 && $0 == "---" { in_fm = 1; print; next }
+        in_fm && /^disable-model-invocation:[[:space:]]*true[[:space:]]*$/ { seen = 1; print; next }
+        in_fm && /^disable-model-invocation:/ { seen = 1; print "disable-model-invocation: true"; next }
+        in_fm && $0 == "---" {
+            if (!seen) print "disable-model-invocation: true"
+            in_fm = 0
+            print
+            next
+        }
+        { print }
+    ' "$file" > "${file}.tmp" && mv "${file}.tmp" "$file"
+}
+
+# Check whether a SKILL.md has `disable-model-invocation: true` in its frontmatter.
+__skill_is_user_only() {
+    local file="$1"
+    [[ -f "$file" ]] || return 1
+    awk '
+        NR == 1 && $0 == "---" { in_fm = 1; next }
+        in_fm && $0 == "---" { exit !found }
+        in_fm && /^disable-model-invocation:[[:space:]]*true[[:space:]]*$/ { found = 1 }
+        END { exit !found }
+    ' "$file"
+}
+
+# Reapply skill-policy.json userOnly flags across repo skills.
+__remote_skills_apply_policy() {
+    local repo_dir name file
+    repo_dir="$(__remote_skills_dir)"
+    while IFS= read -r name; do
+        [[ -n "$name" ]] || continue
+        file="${repo_dir}/${name}/SKILL.md"
+        [[ -f "$file" ]] || continue
+        __skill_is_user_only "$file" || __skill_ensure_user_only "$file"
+    done < <(__remote_skills_user_only_names)
+}
+
+__remote_skills_policy_satisfied() {
+    local repo_dir name file
+    repo_dir="$(__remote_skills_dir)"
+    while IFS= read -r name; do
+        [[ -n "$name" ]] || continue
+        file="${repo_dir}/${name}/SKILL.md"
+        [[ -f "$file" ]] || continue
+        __skill_is_user_only "$file" || return 1
+    done < <(__remote_skills_user_only_names)
 }
 
 # GitHub token for the CLI's fast path (tree API instead of a git clone).
@@ -122,6 +184,8 @@ __remote_skills_update() {
     cat "${scratch}/.agents/.skill-lock.json" > "$lock"
     rm -rf "$scratch"
 
+    __remote_skills_apply_policy
+
     if [[ -n "$changed" ]]; then
         __print_info "Remote skills changed ($(tr '\n' ' ' <<< "$changed" | sed 's/ $//')); review and commit home/.agents"
     else
@@ -131,6 +195,7 @@ __remote_skills_update() {
 
 # The skills ship in the repo, so install has nothing to fetch.
 component_remote_skills_install() {
+    __remote_skills_apply_policy
     __print_success "Remote agent skills ship in home/.agents/skills (${SCRIPT_NAME} update refreshes them)"
 }
 
@@ -161,4 +226,7 @@ component_remote_skills_check() {
         return 0
     fi
     __doctor_check --warn --hint "run: ${SCRIPT_NAME} update --only remote_skills" "Remote agent skills from the lock file are in home/.agents/skills" __remote_skills_all_present
+    if [[ -f "$(__remote_skills_policy_file)" ]]; then
+        __doctor_check --warn --hint "run: ${SCRIPT_NAME} init --only remote_skills" "Skill user-only policy matches home/.agents/skill-policy.json" __remote_skills_policy_satisfied
+    fi
 }

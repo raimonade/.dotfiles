@@ -3,6 +3,7 @@ name: paper-ds-components
 description: Bring actual design-system components into Paper and keep their baselines aligned with code or Figma. Import the variants, states, and usage rules needed for a task, checkpoint source versions, and preserve existing user revisions when refreshing instances. Use for component imports, stale canonical components, or replacing hand-drawn approximations with the real component.
 metadata:
   version: "0.2.0"
+disable-model-invocation: true
 ---
 
 # Keep real components available
