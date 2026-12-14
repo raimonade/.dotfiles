@@ -19,6 +19,16 @@
     "pi"
   ],
   "skills": {
+    "alignment": {
+      "commit": "80c0b852733da6a1b992ee0da72f2784c5797eee",
+      "installedAt": "2026-12-14T12:38:47.004Z",
+      "skillFolderHash": "61cfdbee8e3114a009b6a8755d25ed8458bbdab2",
+      "skillPath": "skills/alignment/SKILL.md",
+      "source": "raphaelsalaja/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/raphaelsalaja/skills.git",
+      "updatedAt": "2026-12-14T12:38:47.004Z"
+    },
     "animate": {
       "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
       "installedAt": "2026-09-27T08:27:41.137Z",
@@ -89,6 +99,16 @@
       "sourceUrl": "https://github.com/jakubkrehel/skills.git",
       "updatedAt": "2026-12-02T08:54:59.747Z"
     },
+    "better-motion": {
+      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "installedAt": "2026-12-14T12:38:45.163Z",
+      "skillFolderHash": "5aeaba244f7e0aa75714c89cb26669dfffe76198",
+      "skillPath": "skills/better-motion/SKILL.md",
+      "source": "jakubkrehel/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/jakubkrehel/skills.git",
+      "updatedAt": "2026-12-14T12:38:45.163Z"
+    },
     "better-typography": {
       "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
       "installedAt": "2026-10-02T13:56:02.117Z",
@@ -118,16 +138,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/jakubkrehel/skills.git",
       "updatedAt": "2026-12-02T08:54:59.856Z"
-    },
-    "break": {
-      "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
-      "installedAt": "2026-10-02T13:56:02.119Z",
-      "skillFolderHash": "9bd23fcda95792c88180e94eb97fd57f96c68023",
-      "skillPath": "skills/break/SKILL.md",
-      "source": "jakubkrehel/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/jakubkrehel/skills.git",
-      "updatedAt": "2026-12-02T08:54:59.883Z"
     },
     "build-design": {
       "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
@@ -209,6 +219,16 @@
       "sourceUrl": "https://github.com/emilkowalski/skills.git",
       "updatedAt": "2026-12-06T12:16:33.000Z"
     },
+    "frames": {
+      "commit": "80c0b852733da6a1b992ee0da72f2784c5797eee",
+      "installedAt": "2026-12-14T12:38:47.008Z",
+      "skillFolderHash": "ded80c7575fdb4254a2fd528717ef301efef7431",
+      "skillPath": "skills/frames/SKILL.md",
+      "source": "raphaelsalaja/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/raphaelsalaja/skills.git",
+      "updatedAt": "2026-12-14T12:38:47.008Z"
+    },
     "full-stop": {
       "installedAt": "2026-10-27T00:00:00.000Z",
       "skillFolderHash": "16f14dba1ab91a1f7fbcce387b6b96cdd15fc4f5",
@@ -248,6 +268,16 @@
       "sourceUrl": "https://github.com/jakubkrehel/skills.git",
       "updatedAt": "2026-12-02T08:54:59.940Z"
     },
+    "keyboard": {
+      "commit": "80c0b852733da6a1b992ee0da72f2784c5797eee",
+      "installedAt": "2026-12-14T12:38:47.011Z",
+      "skillFolderHash": "d59a0c728fbc6ef9cae34cea7b3b6bdb0bf70657",
+      "skillPath": "skills/keyboard/SKILL.md",
+      "source": "raphaelsalaja/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/raphaelsalaja/skills.git",
+      "updatedAt": "2026-12-14T12:38:47.011Z"
+    },
     "learn-taste": {
       "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
       "installedAt": "2026-12-06T12:16:33.000Z",
@@ -257,6 +287,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/emilkowalski/skills.git",
       "updatedAt": "2026-12-06T12:16:33.000Z"
+    },
+    "match": {
+      "commit": "80c0b852733da6a1b992ee0da72f2784c5797eee",
+      "installedAt": "2026-12-14T12:38:47.012Z",
+      "skillFolderHash": "161790d9fe5541d6def1b7d9ec024a0f3bbfefa2",
+      "skillPath": "skills/match/SKILL.md",
+      "source": "raphaelsalaja/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/raphaelsalaja/skills.git",
+      "updatedAt": "2026-12-14T12:38:47.012Z"
     },
     "mobile-native": {
       "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
@@ -417,16 +457,6 @@
       "sourceUrl": "https://github.com/emilkowalski/skills.git",
       "updatedAt": "2026-12-02T08:54:59.511Z"
     },
-    "pr-writing": {
-      "installedAt": "2026-11-05T09:52:52.210Z",
-      "skillFolderHash": "",
-      "source": "hugorcd.com",
-      "sourceBaseUrl": "https://hugorcd.com",
-      "sourceType": "well-known",
-      "sourceUrl": "https://hugorcd.com/.well-known/skills/pr-writing/SKILL.md",
-      "updatedAt": "2026-12-02T08:54:47.015Z",
-      "wellKnownDigest": "sha256:fdb91d62c25d11a1dec0fe71bfa090ca36d8222be23515810a699076ab51af8e"
-    },
     "remove-animations": {
       "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
       "installedAt": "2026-11-10T11:07:16.869Z",
@@ -467,6 +497,16 @@
       "sourceUrl": "https://github.com/jakubkrehel/skills.git",
       "updatedAt": "2026-12-02T08:54:59.989Z"
     },
+    "stress": {
+      "commit": "80c0b852733da6a1b992ee0da72f2784c5797eee",
+      "installedAt": "2026-12-14T12:38:47.014Z",
+      "skillFolderHash": "1fd341f7702fff97154f2df87626c5e9800666e1",
+      "skillPath": "skills/stress/SKILL.md",
+      "source": "raphaelsalaja/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/raphaelsalaja/skills.git",
+      "updatedAt": "2026-12-14T12:38:47.014Z"
+    },
     "takeover": {
       "installedAt": "2026-10-27T00:00:00.000Z",
       "skillFolderHash": "54cfa8d25b9a356cc826daa964979e8cdce377ad",
@@ -504,6 +544,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/jakubkrehel/skills.git",
       "updatedAt": "2026-12-02T08:55:00.015Z"
+    },
+    "viewports": {
+      "commit": "80c0b852733da6a1b992ee0da72f2784c5797eee",
+      "installedAt": "2026-12-14T12:38:47.015Z",
+      "skillFolderHash": "57505f1d8718923d9682cae4b1f4326b5a4fc992",
+      "skillPath": "skills/viewports/SKILL.md",
+      "source": "raphaelsalaja/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/raphaelsalaja/skills.git",
+      "updatedAt": "2026-12-14T12:38:47.015Z"
     }
   },
   "version": 3

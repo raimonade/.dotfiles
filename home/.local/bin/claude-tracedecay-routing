@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # claude-tracedecay-routing - point Claude Code's generated TraceDecay plugin
-# (MCP server and hooks) at tracedecay-main-checkout, so sessions in linked
-# worktrees use the main checkout's index. Idempotent; `tracedecay upgrade`
-# regenerates the plugin, so the Claude SessionStart hook reruns this.
+# (MCP server and hooks) at tracedecay-main-checkout so sessions in linked
+# worktrees use the main checkout's index, and demote all plugin skills except
+# routing-tracedecay to user-only so they don't bloat every session's prompt.
+# Idempotent; `tracedecay upgrade` regenerates the plugin, so the Claude
+# SessionStart hook reruns this.
 set -euo pipefail
 python3 - "$HOME" <<'PY'
-import json, pathlib, sys
+import json, pathlib, re, sys
 home = pathlib.Path(sys.argv[1])
 binary = str(home / ".local/bin/tracedecay")
 wrapper = str(home / ".local/bin/tracedecay-main-checkout")
@@ -16,6 +18,8 @@ try:
     roots += [pathlib.Path(e["installPath"]) for e in installed.get("plugins", {}).get("tracedecay@tracedecay", [])]
 except (OSError, ValueError, KeyError):
     pass
+
+KEEP_MODEL_INVOKED = {"routing-tracedecay"}
 
 def repoint(node):
     changed = False
@@ -29,6 +33,23 @@ def repoint(node):
             changed |= repoint(value)
     return changed
 
+def ensure_user_only(skill_file: pathlib.Path) -> bool:
+    text = skill_file.read_text()
+    if not text.startswith("---\n"):
+        return False
+    end = text.find("\n---\n", 4)
+    if end == -1:
+        return False
+    fm = text[4:end]
+    if re.search(r"^disable-model-invocation:\s*true\s*$", fm, re.M):
+        return False
+    if re.search(r"^disable-model-invocation:", fm, re.M):
+        new_fm = re.sub(r"^disable-model-invocation:.*$", "disable-model-invocation: true", fm, flags=re.M)
+    else:
+        new_fm = fm + "\ndisable-model-invocation: true"
+    skill_file.write_text("---\n" + new_fm + text[end:])
+    return True
+
 for root in roots:
     for name in (".mcp.json", "hooks/hooks.json"):
         path = root / name
@@ -38,4 +59,14 @@ for root in roots:
         if repoint(data):
             path.write_text(json.dumps(data, indent=2) + "\n")
             print(f"routed {path}")
+    skills_dir = root / "skills"
+    if skills_dir.is_dir():
+        trimmed = 0
+        for skill_md in sorted(skills_dir.glob("*/SKILL.md")):
+            if skill_md.parent.name in KEEP_MODEL_INVOKED:
+                continue
+            if ensure_user_only(skill_md):
+                trimmed += 1
+        if trimmed:
+            print(f"trimmed {trimmed} tracedecay plugin skills in {skills_dir}")
 PY

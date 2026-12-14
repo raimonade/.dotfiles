@@ -40,12 +40,21 @@ __remote_skills_names() {
     done
 }
 
-# Print skill names that must carry `disable-model-invocation: true`.
-__remote_skills_user_only_names() {
+# Print skill names allowed to remain model-invoked (every other skill gets
+# `disable-model-invocation: true`).
+__remote_skills_model_invoked_names() {
     local policy
     policy="$(__remote_skills_policy_file)"
     [[ -f "$policy" ]] || return 0
-    jq -r '.userOnly[]? // empty' "$policy"
+    jq -r '.modelInvoked[]? // empty' "$policy"
+}
+
+__remote_skills_is_model_invoked() {
+    local name="$1" allowed
+    while IFS= read -r allowed; do
+        [[ "$name" == "$allowed" ]] && return 0
+    done < <(__remote_skills_model_invoked_names)
+    return 1
 }
 
 # Ensure a SKILL.md has `disable-model-invocation: true` in its YAML frontmatter.
@@ -66,6 +75,18 @@ __skill_ensure_user_only() {
     ' "$file" > "${file}.tmp" && mv "${file}.tmp" "$file"
 }
 
+# Remove `disable-model-invocation` from a SKILL.md YAML frontmatter.
+__skill_ensure_model_invoked() {
+    local file="$1"
+    [[ -f "$file" ]] || return 0
+    awk '
+        NR == 1 && $0 == "---" { in_fm = 1; print; next }
+        in_fm && /^disable-model-invocation:/ { next }
+        in_fm && $0 == "---" { in_fm = 0; print; next }
+        { print }
+    ' "$file" > "${file}.tmp" && mv "${file}.tmp" "$file"
+}
+
 # Check whether a SKILL.md has `disable-model-invocation: true` in its frontmatter.
 __skill_is_user_only() {
     local file="$1"
@@ -78,27 +99,44 @@ __skill_is_user_only() {
     ' "$file"
 }
 
-# Reapply skill-policy.json userOnly flags across repo skills.
+# Enforce skill-policy.json modelInvoked allowlist across all repo skills.
 __remote_skills_apply_policy() {
-    local repo_dir name file
+    local policy repo_dir skill name file
+    policy="$(__remote_skills_policy_file)"
+    [[ -f "$policy" ]] || return 0
     repo_dir="$(__remote_skills_dir)"
-    while IFS= read -r name; do
-        [[ -n "$name" ]] || continue
-        file="${repo_dir}/${name}/SKILL.md"
+    for skill in "${repo_dir}"/*/; do
+        [[ -d "$skill" ]] || continue
+        skill="${skill%/}"
+        file="${skill}/SKILL.md"
         [[ -f "$file" ]] || continue
-        __skill_is_user_only "$file" || __skill_ensure_user_only "$file"
-    done < <(__remote_skills_user_only_names)
+        name="$(basename "$skill")"
+        if __remote_skills_is_model_invoked "$name"; then
+            __skill_is_user_only "$file" && __skill_ensure_model_invoked "$file"
+        else
+            __skill_is_user_only "$file" || __skill_ensure_user_only "$file"
+        fi
+    done
 }
 
 __remote_skills_policy_satisfied() {
-    local repo_dir name file
+    local policy repo_dir skill name file
+    policy="$(__remote_skills_policy_file)"
+    [[ -f "$policy" ]] || return 0
     repo_dir="$(__remote_skills_dir)"
-    while IFS= read -r name; do
-        [[ -n "$name" ]] || continue
-        file="${repo_dir}/${name}/SKILL.md"
+    for skill in "${repo_dir}"/*/; do
+        [[ -d "$skill" ]] || continue
+        skill="${skill%/}"
+        file="${skill}/SKILL.md"
         [[ -f "$file" ]] || continue
-        __skill_is_user_only "$file" || return 1
-    done < <(__remote_skills_user_only_names)
+        name="$(basename "$skill")"
+        if __remote_skills_is_model_invoked "$name"; then
+            __skill_is_user_only "$file" && return 1
+        else
+            __skill_is_user_only "$file" || return 1
+        fi
+    done
+    return 0
 }
 
 # GitHub token for the CLI's fast path (tree API instead of a git clone).
@@ -227,6 +265,6 @@ component_remote_skills_check() {
     fi
     __doctor_check --warn --hint "run: ${SCRIPT_NAME} update --only remote_skills" "Remote agent skills from the lock file are in home/.agents/skills" __remote_skills_all_present
     if [[ -f "$(__remote_skills_policy_file)" ]]; then
-        __doctor_check --warn --hint "run: ${SCRIPT_NAME} init --only remote_skills" "Skill user-only policy matches home/.agents/skill-policy.json" __remote_skills_policy_satisfied
+        __doctor_check --warn --hint "run: ${SCRIPT_NAME} init --only remote_skills" "Skill model-invoked allowlist matches home/.agents/skill-policy.json" __remote_skills_policy_satisfied
     fi
 }

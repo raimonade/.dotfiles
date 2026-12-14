@@ -1,53 +1,70 @@
 ---
 name: file-pr
-description: File a concise pull request. Use when the user asks to file, open, or create a PR.
+description: File or update a concise pull request with real evidence and a one-step way for the reviewer to try it. Use whenever opening, filing, creating, or updating a pull request or its description.
 ---
 
 # File PR
 
-Before filing, check whether a PR for this branch already exists. Review the
-diff locally against the base branch (usually `origin/main`) to make sure its
-contents match the goal.
+A reviewer should understand the change, see that it works, and be able to try it within a minute. Prose that describes a change is a claim, not evidence.
 
-PR titles usually become commit messages, so follow the repository's title
-conventions. Look at recently merged PRs and Git history for examples. Prefer a
-concise, human-readable title that explains why the change matters:
+## 1. Before filing
 
-BAD
+- Check whether a PR for this branch already exists. Review the diff locally against the base branch (usually `origin/main`) to confirm its contents match the goal.
+- **Autonomy:** for routine low-risk changes with green checks, open or update the PR directly without waiting for draft approval, unless the user asked to review the body first.
+- Check the title, description, quotes, and attachments for secrets and customer/private material before submission.
+- **No AI attribution:** never add "Written by an AI agent on behalf of @handle", AI disclosure banners, "Generated with…" footers, or `Co-Authored-By` trailers in PR titles, descriptions, or commits. Keep the repository's PR template if it has one.
 
-> ❌ perf(server): negotiate permessage-deflate on the websocket
+## 2. Title
 
-GOOD
+PR titles usually become commit messages, so follow the repository's title conventions. Prefer a concise, human-readable title that explains why the change matters:
 
-> ✅ perf(server): cut websocket frame size by 70%+ with gzipping
+- ❌ `perf(server): negotiate permessage-deflate on the websocket`
+- ✅ `perf(server): cut websocket frame size by 70%+ with gzipping`
 
-Open the description with a simple explanation of the problem based on the
-user's original prompt, then briefly explain the solution. Do not lead with an
-implementation inventory:
+## 3. Description structure
 
-BAD
+Write the description the way you would explain the work to a colleague. Don't label the parts ("Why:", "Proof:", "Checks:"): that reads like a form. Use a heading only where a section has real content, such as `### Before and after`. Skip what doesn't apply.
 
-> ❌ Removed implicit workspace carry-over from every "new thread" entry point (cmd+n / cmd+shift+o, sidebar v1/v2 buttons, command palette). New threads inherit only the project from context; branch, worktree, and env mode always come from the configured defaults. Deleted buildContextualThreadOptions, startNewThreadInProjectFromContext, and the v1 sidebar's seed-context machinery.
+1. **Opening paragraph:** open with a simple explanation of the problem based on the user's original prompt, then briefly explain the solution (real numbers when there are any). Never lead with an implementation inventory:
+   - ❌ "Removed implicit workspace carry-over from every 'new thread' entry point... Deleted buildContextualThreadOptions..."
+   - ✅ "My 'new worktree' default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply."
+2. **How to try it:** right after the opening, give the fastest way to try the change, ready to copy and introduced by a plain sentence:
+   - **Page or UI:** the preview deployment URL of the changed page itself (from the deploy bot/status + path), not the deployment root.
+   - **Package or CLI:** one command that runs the PR build (e.g. `npx https://pkg.pr.new/<package>@<pr> <command>`).
+   - **API:** a snippet someone can paste.
+   - **No preview or PR build yet:** the local command, and say the link will follow.
+   Open each link once to verify it serves the change.
+3. **Evidence:** show it works with evidence that fits the change:
 
-GOOD
+   | Change | Evidence |
+   | --- | --- |
+   | UI | Before and after screenshots of the same element, same viewport and crop (plus phone width when layout is involved). Short video for motion, hover, or multi-step flows. Capture with `browse` or `preview_*`. |
+   | CLI or build | Real output of the same command before and after, exit code included. Never retype or tidy it. |
+   | Bug fix | Input and result before and after, and the regression test that failed first. |
+   | Performance | What you measured and how (machine, runs, inputs), numbers on both sides, and variance across runs. |
+   | AI or agent behaviour | Same real prompts on both sides, grading method, time/cost, and where grading is unreliable. |
+   | New API or feature | The code someone writes to use it. |
+   | Anything else | A small table, diagram, or HTML comparison. |
 
-> ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
+4. **Context the diff can't show:** trade-offs, migrations, what you tried that didn't work, what's left to do.
+5. **What CI doesn't show:** in plain sentences, note any check that failed, checks you ran locally that CI doesn't run, manual checks (real device, real project, browser), and what remains unverified. Don't restate green CI checks (lint, typecheck, unit tests) the reviewer already sees on the PR.
+6. **ELI5:** two or three plain sentences someone outside the project would follow, in `<details><summary>ELI5</summary> … </details>` at the end.
 
-For the rest of the description, follow the `pr-writing` skill; where the two
-disagree, this skill's title, opening, and autonomy rules win (for routine
-low-risk changes with green checks, open the PR directly without waiting for
-draft approval unless the user asked to review the body first).
+Keep prose short. Never spend it on file lists, commit lists, or restating the diff. Snippets and captured output are evidence, not prose.
 
-Keep the title and description about the change itself, with no model,
-harness, or AI attribution.
+## 4. Keep it honest
 
-Before submission, check the title, description, quotes, and attachments for
-secrets and private details.
+- "After" is the current branch; "Before" is production, the base branch, or the last deploy. Never revert, stash, or switch branches to fake a "before".
+- Look at every capture before embedding it, and check that every image URL loads.
+- Embed evidence rather than only describing it. Use only real captured output—never invent numbers or leave placeholders. A code or `diff` block holds real output only; write summaries ("31 passed") as a sentence.
+- Capture demo or sanitised data only: no real users, tokens, emails, or private messages.
+- Report limits and failures too; never drop a caveat to keep the description short.
+- Never commit screenshots or videos to the branch; upload them to the PR (or say why you couldn't).
+- **Security fixes:** don't publish a reproduction, payload, or exploit in a public PR; describe impact at a high level and follow the project's security policy.
 
-Open a real PR rather than a draft so review bots run. If `gh pr create` fails
-because the GraphQL rate limit is used up, open it through REST with
-`gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<file>`. If the user also asked
-to babysit it, continue with the `babysit-pr` skill.
+## 5. Submitting
 
-Do not post a follow-up PR comment unless it serves the user's request. When a
-comment is needed, use the `leaving-pr-comments` skill.
+- Open a real PR rather than a draft so review bots run.
+- If `gh pr create` fails on GraphQL rate limits, open it through REST with `gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<file>`.
+- If the user also asked to babysit it, continue with `~/.agents/skills/babysit-pr/SKILL.md`.
+- Do not post a follow-up PR comment unless it serves the user's request; when one is needed, read `~/.agents/skills/leaving-pr-comments/SKILL.md`.

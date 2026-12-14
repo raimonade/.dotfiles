@@ -1,6 +1,7 @@
 ---
 name: clean
 description: "Polish the current task's diff without changing behavior: remove dead code and debug residue, reduce unnecessary complexity and duplication, and match local style. Use when the user says clean, tidy, or simplify; also before a requested commit or PR handoff."
+disable-model-invocation: true
 ---
 
 # Clean
@@ -18,6 +19,8 @@ Cleanup and verification are distinct: cleaning is a diff-reading pass, but the 
    - cut duplication when an existing helper or one clear shared implementation already owns the concept;
    - simplify control flow, names, imports, and file structure where clarity improves;
    - remove pass-through wrappers and abstractions that do not reduce caller complexity;
+   - flag any file pushed from under 1,000 lines to over 1,000 lines by the diff and split out cohesive helpers/modules unless there is a compelling structural reason not to;
+   - catch stray ad-hoc conditionals or one-off special cases bolted onto unrelated flows — move them into the owning helper, policy, or state model;
    - preserve validation, error handling, accessibility, observability, types, and behavioral tests.
 4. **Re-read the resulting diff.** Confirm it remains task-scoped, readable, and behavior-preserving. No improvement is a valid outcome.
 5. **Verify.** Run the smallest relevant check for the cleaned surface and report the exact command and result. If no runnable check is warranted, say why.

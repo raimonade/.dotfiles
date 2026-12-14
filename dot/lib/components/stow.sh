@@ -17,7 +17,14 @@ STOW_SHARED_DIRECTORIES=(
 # write to them), so they are seeded from the repo instead of stowed.
 CLAUDE_SEEDED_FILES=(CLAUDE.md settings.json)
 DOTFILES_PRIVATE_DIR="${DOTFILES_PRIVATE_DIR:-${HOME}/.dotfiles-private}"
-ANTIGRAVITY_SKILL_DIRS=(.gemini/config/skills .gemini/antigravity-cli/skills)
+HOST_SKILL_DIRS=(
+    .claude/skills
+    .cursor/skills
+    .codex/skills
+    .gemini/config/skills
+    .gemini/antigravity-cli/skills
+    .gemini/skills
+)
 STOW_IGNORE_REGEX='^\.config/fish/completions/(docker|kubectl|orbctl)\.fish$'
 
 component_stow_install() {
@@ -56,6 +63,13 @@ component_stow_check() {
         __print_success "No uncommitted changes under home/"
     fi
 
+    # Check host skill directories stay synced with ~/.agents/skills.
+    if [[ -d "${HOME}/.agents/skills" ]]; then
+        __doctor_check --warn --hint "run: ${SCRIPT_NAME} stow" \
+            "Host skill directories (${HOST_SKILL_DIRS[*]}) are synced with ~/.agents/skills" \
+            __host_skills_synced
+    fi
+
     # Check live ~/.claude/settings.json drift against repo (ignoring machine-local secrets/env).
     local repo_settings="${HOME_DIR}/.claude/settings.json"
     local live_settings="${HOME}/.claude/settings.json"
@@ -66,32 +80,6 @@ component_stow_check() {
             __print_warning "Live ${live_settings} differs from repo copy ${repo_settings}"
         fi
     fi
-}
-
-__clear_skill_overlay_collisions() {
-    local host overlay_dir live_dir skill name live quarantine_root stamp
-    stamp="$(date +%Y%m%d-%H%M%S)-$$"
-
-    for host in claude cursor; do
-        overlay_dir="${HOME_DIR}/.${host}/skills"
-        live_dir="${HOME}/.${host}/skills"
-
-        [[ -d "$overlay_dir" ]] || continue
-        [[ -L "$live_dir" ]] && continue
-        [[ -d "$live_dir" ]] || continue
-
-        while IFS= read -r -d '' skill; do
-            name="$(basename "$skill")"
-            live="${live_dir}/${name}"
-            if [[ -L "$live" || ! -e "$live" ]]; then
-                continue
-            fi
-            quarantine_root="${HOME}/.${host}/skills-conflicts-disabled/${stamp}"
-            mkdir -p "$quarantine_root"
-            mv "$live" "${quarantine_root}/${name}"
-            __print_warning "Moved colliding .${host}/skills/${name} to ${quarantine_root}/${name}"
-        done < <(find "$overlay_dir" -mindepth 1 -maxdepth 1 -print0)
-    done
 }
 
 __adopt_absolute_repo_links() {
@@ -150,32 +138,112 @@ __merge_private_claude_settings() {
     fi
 }
 
-__link_antigravity_skills() {
-    local source_dir="${HOME}/.agents/skills" rel dir skill link name added=0 removed=0
-    [[ -d "$source_dir" ]] || return 0
+__is_managed_skill_link_target() {
+    local target="$1"
+    case "$target" in
+        *"/.agents/skills/"*|*"/home/.claude/skills/"*|*"/home/.cursor/skills/"*)
+            return 0
+            ;;
+    esac
+    return 1
+}
 
-    for rel in "${ANTIGRAVITY_SKILL_DIRS[@]}"; do
+__sync_host_skills() {
+    local source_dir="${HOME}/.agents/skills" rel dir skill link name target host_root quarantine_root stamp
+    local added=0 updated=0 removed=0
+    [[ -d "$source_dir" ]] || return 0
+    stamp="$(date +%Y%m%d-%H%M%S)-$$"
+
+    for rel in "${HOST_SKILL_DIRS[@]}"; do
         dir="${HOME}/${rel}"
+        host_root="${rel%%/*}"
+
+        # Unfold legacy stowed skill-dir symlinks (e.g. ~/.cursor/skills -> repo/home/.cursor/skills).
+        if [[ -L "$dir" ]]; then
+            target="$(readlink "$dir")"
+            if [[ "$target" == *"${DOTFILES_DIR##*/}/home/"* || "$target" == "${HOME_DIR}/"* ]]; then
+                rm "$dir"
+            fi
+        fi
         mkdir -p "$dir"
 
+        # Prune stale/orphaned managed symlinks pointing into .agents/skills or legacy repo overlays.
         for link in "$dir"/*; do
-            [[ -L "$link" && ! -e "$link" && "$(readlink "$link")" == "${source_dir}/"* ]] || continue
-            rm "$link"
-            removed=$((removed + 1))
+            [[ -L "$link" ]] || continue
+            target="$(readlink "$link")"
+            __is_managed_skill_link_target "$target" || continue
+            name="$(basename "$link")"
+            if [[ ! -f "${source_dir}/${name}/SKILL.md" ]]; then
+                rm "$link"
+                removed=$((removed + 1))
+            fi
         done
 
+        # Link every canonical skill from ~/.agents/skills into this host dir.
         for skill in "$source_dir"/*/; do
+            [[ -d "$skill" ]] || continue
             skill="${skill%/}"
             [[ -f "${skill}/SKILL.md" ]] || continue
             name="$(basename "$skill")"
             link="${dir}/${name}"
-            [[ -e "$link" || -L "$link" ]] && continue
+            if [[ -L "$link" ]]; then
+                if [[ "$(readlink "$link")" != "${source_dir}/${name}" ]]; then
+                    ln -sfn "${source_dir}/${name}" "$link"
+                    updated=$((updated + 1))
+                fi
+                continue
+            fi
+            if [[ -e "$link" ]]; then
+                quarantine_root="${HOME}/${host_root}/skills-conflicts-disabled/${stamp}"
+                mkdir -p "$quarantine_root"
+                mv "$link" "${quarantine_root}/${name}"
+                __print_warning "Moved colliding ${rel}/${name} to ${quarantine_root}/${name}"
+            fi
             ln -s "${source_dir}/${name}" "$link"
             added=$((added + 1))
         done
     done
 
-    __print_success "Antigravity skills synced (${added} added, ${removed} removed)"
+    # Pi discovers ~/.agents/skills directly; prune legacy duplicate symlinks in ~/.pi/agent/skills.
+    if [[ -d "${HOME}/.pi/agent/skills" && ! -L "${HOME}/.pi/agent/skills" ]]; then
+        for link in "${HOME}/.pi/agent/skills"/*; do
+            [[ -L "$link" ]] || continue
+            target="$(readlink "$link")"
+            __is_managed_skill_link_target "$target" || continue
+            rm "$link"
+            removed=$((removed + 1))
+        done
+    fi
+
+    __print_success "Host skills synced (${added} added, ${updated} updated, ${removed} removed)"
+}
+
+__host_skills_synced() {
+    local source_dir="${HOME}/.agents/skills" rel dir skill link name target
+    [[ -d "$source_dir" ]] || return 0
+
+    for rel in "${HOST_SKILL_DIRS[@]}"; do
+        dir="${HOME}/${rel}"
+        [[ -d "$dir" && ! -L "$dir" ]] || return 1
+
+        for link in "$dir"/*; do
+            [[ -L "$link" ]] || continue
+            target="$(readlink "$link")"
+            __is_managed_skill_link_target "$target" || continue
+            name="$(basename "$link")"
+            [[ -f "${source_dir}/${name}/SKILL.md" ]] || return 1
+        done
+
+        for skill in "$source_dir"/*/; do
+            [[ -d "$skill" ]] || continue
+            skill="${skill%/}"
+            [[ -f "${skill}/SKILL.md" ]] || continue
+            name="$(basename "$skill")"
+            link="${dir}/${name}"
+            [[ -L "$link" && "$(readlink "$link")" == "${source_dir}/${name}" ]] || return 1
+        done
+    done
+    return 0
 }
 
 __link_antigravity_rules() {
@@ -284,7 +352,6 @@ __stow_dotfiles() {
         return 1
     fi
 
-    __clear_skill_overlay_collisions
     __adopt_absolute_repo_links
 
     if ! __create_shared_stow_directories; then
@@ -303,7 +370,7 @@ __stow_dotfiles() {
         fi
         __seed_claude_user_files
         __merge_private_claude_settings
-        __link_antigravity_skills
+        __sync_host_skills
         __link_antigravity_rules
     else
         __print_error "Failed to stow dotfiles"

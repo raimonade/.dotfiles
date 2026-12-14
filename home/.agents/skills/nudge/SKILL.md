@@ -4,6 +4,7 @@ description: "A mini-skill distilled from the full Shift Nudge design training a
 license: "© 2026 Studio MDS, LLC. Free to use. Share it unchanged, with this notice and a link to shiftnudge.com/skill. Don't sell it or include it in any paid product. Shift Nudge® is a registered trademark of Studio MDS, LLC."
 metadata:
   config: { "version": "1.0" }
+disable-model-invocation: true
 ---
 
 # (Shift) Nudge Skill

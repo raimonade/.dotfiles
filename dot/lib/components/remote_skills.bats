@@ -81,10 +81,27 @@ teardown() {
     assert_fails __remote_skills_all_present
 }
 
-@test "reapplies userOnly frontmatter from skill-policy.json after upstream refresh" {
+@test "enforces modelInvoked allowlist from skill-policy.json after upstream refresh" {
     cat > "${DOTFILES_DIR}/home/.agents/skill-policy.json" <<'EOF'
-{"userOnly":["alpha"]}
+{"modelInvoked":["beta","cua-driver"]}
 EOF
+    for s in beta cua-driver mine; do
+        cat > "${SKILLS}/${s}/SKILL.md" <<MD
+---
+name: ${s}
+description: ${s} skill
+---
+Body
+MD
+    done
+    cat > "${SKILLS}/beta/SKILL.md" <<'MD'
+---
+name: beta
+description: beta skill
+disable-model-invocation: true
+---
+Body
+MD
     vpx() {
         echo "HOME=${HOME} $*" >> "$VPX_CALLS"
         cat > "${HOME}/.agents/skills/alpha/SKILL.md" <<'MD'
@@ -100,5 +117,8 @@ MD
     run component_remote_skills_update
     [ "$status" -eq 0 ]
     __skill_is_user_only "${SKILLS}/alpha/SKILL.md"
+    __skill_is_user_only "${SKILLS}/mine/SKILL.md"
+    assert_fails __skill_is_user_only "${SKILLS}/beta/SKILL.md"
+    assert_fails __skill_is_user_only "${SKILLS}/cua-driver/SKILL.md"
     __remote_skills_policy_satisfied
 }

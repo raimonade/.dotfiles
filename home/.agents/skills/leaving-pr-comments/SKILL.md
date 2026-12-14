@@ -1,6 +1,7 @@
 ---
 name: leaving-pr-comments
 description: Use whenever leaving comments on GitHub.
+disable-model-invocation: true
 ---
 
 # Leaving PR Comments

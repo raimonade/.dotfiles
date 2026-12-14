@@ -1,21 +1,18 @@
 {
-  "userOnly": [
-    "animation-performance",
-    "better-accessibility",
-    "build-design",
-    "emil-design-eng",
-    "fix-layout-shift",
-    "paper-ds-canvas",
-    "paper-ds-components",
-    "paper-ds-iterate",
-    "paper-ds-land",
-    "paper-ds-options",
-    "paper-ds-options-block",
-    "paper-ds-options-component",
-    "paper-ds-options-page",
-    "paper-ds-pages",
-    "paper-ds-review",
-    "paper-ds-setup",
-    "paper-ds-tokens"
+  "modelInvoked": [
+    "animate",
+    "better-interface",
+    "browse",
+    "coding-standards",
+    "cua-driver",
+    "diagnosing-bugs",
+    "file-pr",
+    "meaningful-contribution",
+    "paper-ds-manage",
+    "plannotator",
+    "supabase-postgres-best-practices",
+    "tanstack-intent",
+    "tracedecay",
+    "unslop-ui"
   ]
 }

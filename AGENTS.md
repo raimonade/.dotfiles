@@ -73,7 +73,7 @@ macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Rex + Fish + Zed + Git wo
 - Private helpers: prefix `__` (e.g., `__git.default_branch`)
 - VCS: Git worktrees for normal project flow
 - Pi extensions: TypeScript, npm workspaces under `home/.pi/`
-- Shared skills: canonical under `home/.agents/skills/`; Pi discovers that tree directly; Claude and Cursor get thin symlinks under `home/.claude/skills/` and `home/.cursor/skills/`; `dot stow` links each shared skill into Antigravity's `~/.gemini/config/skills/` and `~/.gemini/antigravity-cli/skills/` (real dirs, outside the repo)
+- Shared skills: canonical under `home/.agents/skills/`; Pi discovers that tree directly; `dot stow` (`__sync_host_skills`) links every shared skill into `~/.claude/skills/`, `~/.cursor/skills/`, `~/.codex/skills/`, `~/.gemini/config/skills/`, `~/.gemini/antigravity-cli/skills/`, and `~/.gemini/skills/`, pruning stale links and quarantining colliding real copies under `~/.<host>/skills-conflicts-disabled/`.
 
 ## ANTI-PATTERNS
 
@@ -82,7 +82,7 @@ macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Rex + Fish + Zed + Git wo
 - Hardcode paths (use `$DOTFILES_DIR`, `$HOME`)
 - Nested git repos in stowed dirs (creates symlink issues)
 - node_modules in stowed dirs (Pi extensions exception — gitignored)
-- Copy shared skill contents into host-specific directories; Claude and Cursor compatibility entries are symlinks only. `dot stow` quarantines colliding real copies under `~/.{claude,cursor}/skills-conflicts-disabled/` before restowing.
+- Copy shared skill contents into host-specific directories; `dot stow` links them from `~/.agents/skills/` and quarantines colliding real copies under `~/.<host>/skills-conflicts-disabled/`.
 - Track generated Pi runtime directories (`home/.pi/agent/skills`, `home/.pi/ephemeral`, nested `home/.pi/.pi`)
 
 ## COMMANDS
@@ -132,5 +132,5 @@ wtr <directory>       # Upstream: remove worktree and delete branch
 - `secrets.fish` is gitignored — contains env tokens for work services
 - `.pi/agent/*` mostly gitignored; extensions and customization files are selectively unignored, while generated Pi skill links stay untracked
 - Global agent instructions (`home/.claude/CLAUDE.md`, `home/.pi/agent/AGENTS.md`, `home/.agents/GEMINI.md`) are rendered from `home/.agents/BASE.md` + `home/.agents/hosts/{claude,gemini,pi}.md` by `dot stow` (which also syncs the copied live `~/.claude/CLAUDE.md`) and verified by `dot doctor`.
-- Remote skill user-only overrides live in `home/.agents/skill-policy.json` and are reapplied automatically by `dot update --only remote_skills` and checked by `dot doctor`.
+- Remote and local skill model-invoked allowlist lives in `home/.agents/skill-policy.json` (`modelInvoked`; every other skill gets `disable-model-invocation: true`), reapplied automatically by `dot init/update --only remote_skills` and checked by `dot doctor`.
 - Periodic Rex config API check: inspect `strings "/Applications/Rex.app/Contents/MacOS/Rex" | grep '^Workspace\.' | sort -u` against `home/.config/rex/macos-defaults.conf` when updating Rex.
