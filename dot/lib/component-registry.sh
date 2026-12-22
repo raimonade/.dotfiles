@@ -16,7 +16,7 @@ DOT_COMPONENT_ORDER=(
     macos_defaults  # home/.config/macos/defaults.conf (Dock, keyboard, Finder, ...)
     vite_plus       # also Node.js runtimes and npm
     pi
-    pi_extensions   # npm deps of home/.pi extensions + pi-claude-cli (needs pi)
+    pi_extensions   # npm deps of home/.pi extensions + pi-claude-code (needs pi)
     claude_code
     cua_driver      # GUI automation driver + home/.agents/skills/cua-driver (after stow)
     plannotator     # plan/code review UI and inbox

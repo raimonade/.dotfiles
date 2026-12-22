@@ -1,9 +1,9 @@
 # pi extensions: the npm dependencies of the local extensions (home/.pi is an
-# npm workspace) and the pi packages a fresh machine needs (pi-claude-cli).
+# npm workspace) and the pi packages a fresh machine needs (pi-claude-code).
 # Runs after the pi component: `pi install` needs pi. pi's package commands
 # (install, list, update) do not load the local extensions, so they work
 # before the npm dependencies are installed.
-__define_component pi_extensions all optional "pi extensions (npm deps, pi-claude-cli)"
+__define_component pi_extensions all optional "pi extensions (npm deps, pi-claude-code)"
 
 PI_EXTENSIONS_WORKSPACE="${HOME_DIR}/.pi"
 PI_EXTENSIONS_LOCKFILE="${PI_EXTENSIONS_WORKSPACE}/package-lock.json"
@@ -11,13 +11,14 @@ PI_EXTENSIONS_LOCKFILE="${PI_EXTENSIONS_WORKSPACE}/package-lock.json"
 PI_EXTENSIONS_STAMP="${PI_EXTENSIONS_WORKSPACE}/node_modules/.dot-package-lock.cksum"
 # pi provider for the Claude subscription (through Claude Code). pi's
 # settings.json is gitignored, so fresh machines need it
-# added explicitly; `pi update --all` (pi component) keeps it current.
-PI_CLAUDE_CLI_SOURCE="git:github.com/dmmulroy/pi-claude-cli"
+# added explicitly; `pi update --extensions` (pi component) keeps it current.
+PI_CLAUDE_CODE_SOURCE="git:github.com/earendil-works/pi-claude-code"
+PI_LEGACY_CLAUDE_CLI_SOURCE="git:github.com/dmmulroy/pi-claude-cli"
 
 component_pi_extensions_install() {
     local status=0
     __try "pi extension dependencies" __install_pi_extension_deps || status=1
-    __try "pi-claude-cli install" __install_pi_claude_cli || status=1
+    __try "pi-claude-code install" __install_pi_claude_code || status=1
     return "$status"
 }
 
@@ -25,7 +26,7 @@ component_pi_extensions_check() {
     __doctor_check --warn --hint "run: ${SCRIPT_NAME} update --only pi_extensions" \
         "pi extension dependencies match package-lock.json" __pi_extension_deps_current
     __doctor_check --warn --hint "run: ${SCRIPT_NAME} init --only pi_extensions" \
-        "pi-claude-cli is installed" __pi_claude_cli_installed
+        "pi-claude-code is installed" __pi_claude_code_installed
 }
 
 __pi_extension_deps_current() {
@@ -66,26 +67,35 @@ __install_pi_extension_deps() {
     fi
 }
 
-__install_pi_claude_cli() {
+__install_pi_claude_code() {
     if ! __command_exists pi; then
-        __print_error "pi is not installed; can't install pi-claude-cli"
+        __print_error "pi is not installed; can't install pi-claude-code"
         return 1
     fi
-    if __pi_claude_cli_installed; then
-        __print_success "pi-claude-cli is already installed"
+    if __pi_package_installed "$PI_LEGACY_CLAUDE_CLI_SOURCE"; then
+        __print_info "Removing legacy pi-claude-cli package..."
+        pi remove "$PI_LEGACY_CLAUDE_CLI_SOURCE" </dev/null \
+            || __print_warning "Failed to remove legacy ${PI_LEGACY_CLAUDE_CLI_SOURCE}"
+    fi
+    if __pi_claude_code_installed; then
+        __print_success "pi-claude-code is already installed"
         return 0
     fi
-    __print_info "Installing pi-claude-cli..."
-    if pi install "$PI_CLAUDE_CLI_SOURCE" </dev/null; then
-        __print_success "pi-claude-cli installed (pick a model with /model after claude auth login)"
+    __print_info "Installing pi-claude-code..."
+    if pi install "$PI_CLAUDE_CODE_SOURCE" </dev/null; then
+        __print_success "pi-claude-code installed (pick a model with /model after claude auth login)"
     else
-        __print_error "Failed to install pi-claude-cli"
+        __print_error "Failed to install pi-claude-code"
         return 1
     fi
 }
 
-__pi_claude_cli_installed() {
-    local packages
+__pi_package_installed() {
+    local source="$1" packages
     packages="$(pi list 2>/dev/null)" || return 1
-    grep -Fqx "  ${PI_CLAUDE_CLI_SOURCE}" <<< "$packages"
+    grep -Fqx "  ${source}" <<< "$packages"
+}
+
+__pi_claude_code_installed() {
+    __pi_package_installed "$PI_CLAUDE_CODE_SOURCE"
 }
