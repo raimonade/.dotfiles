@@ -32,6 +32,11 @@ The always-on subset lives in `home/.agents/BASE.md` (rendered with `home/.agent
 - The session model sets direction and gives the final visual review. A delegated coding worker implements once there is direction, a mock, or an established design-system pattern. Mechanical work that keeps the existing design needs no taste pass.
 - A delegated design brief is self-contained: goal, routes/files, constraints, design context, accessibility, deliverable, verification, report shape.
 - Verify meaningful UI changes in a browser before handoff.
+- Load `PRODUCT.md`, `DESIGN.md` and the repo's design-system skill first. Explore directions in Paper with `paper-ds-options`; compare against one named reference with `match`.
+- Check a running surface by what changed: worst-case data with `stress`, widths, zoom and locales with `viewports`, focus and tab order with `keyboard`, pixel and radius drift with `alignment`, interaction latency with `frames`.
+- Review a diff with `interface-review` and a whole surface with `better-interface`. Motion: `animate` to build, `review-animations` to critique. Last pass for AI-looking UI: `unslop-ui`. Shift Nudge critique: `nudge`.
+- Use `impeccable` only when asked by name, and only `polish`, `audit`, `harden`, `distill` or `onboard`. Its other modes restyle a tokenized kit.
+- Put a repeated taste correction into `DESIGN.md` or lint through `learn-taste`.
 
 ## Error messages
 
