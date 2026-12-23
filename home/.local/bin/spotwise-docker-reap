@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // spotwise-docker-reap [--dry-run] - host safety net for containers local Spotwise work leaves behind.
 // Same rules as `pnpm docker:prune` in spotwise-ui, minus databases; standalone because the main checkout
-// is often on a branch without that script. Run every 30 min by spotwise-docker-reap.timer.
+// is often on a branch without that script. Run daily by spotwise-docker-reap.timer.
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
