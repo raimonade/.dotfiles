@@ -1,0 +1,9 @@
+[Unit]
+Description=Remove Docker containers and volumes finished Spotwise work left behind
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/spotwise-docker-reap
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=10min
