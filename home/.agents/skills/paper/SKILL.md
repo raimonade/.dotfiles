@@ -23,7 +23,7 @@ Components and tokens belong to one file. There is no shared library: importing 
 | Work the user wants kept separate | A new empty file, plus the components it needs, copied with the script below |
 | A full snapshot or a throwaway evaluation | `create_file` with `cloneFileId`, after saying that it copies every page |
 
-Show a change to an existing page on a copy of that page, never on a simplified redraw. Ask the user to capture the live page with Paper's browser extension if there is no capture yet, `duplicate_nodes` it, and rearrange the real layers. Draw only what the page does not have, and never invent controls. Check the capture against the running page first: it can drop gaps between inline text, thicken hover-only or scaled lines, and shift alignment in flex and table cells.
+Show a change to an existing page on a copy of that page, never on a simplified redraw. Ask the user to capture the live page with Paper's browser extension if there is no capture yet, `duplicate_nodes` it, and rearrange the real layers. Build every control you add or move from the file's components: list them with `get_basic_info` and read the closest match, including group components such as a filter bar, before drawing anything. Captured layers may stay for content you do not change. Never invent controls. Check the capture against the running page first: it can drop gaps between inline text, thicken hover-only or scaled lines, and shift alignment in flex and table cells.
 
 Do not clone a file to borrow its components. The clone carries every page, and its components stop following the original.
 
@@ -55,6 +55,7 @@ Paper Desktop serves MCP over HTTP at `http://127.0.0.1:29979/mcp`, so a script 
 - `create_page` puts the page after the one the user is viewing. Move it with `arrange_pages`, which needs the complete page list, dividers included.
 - `get_jsx` leaves out an artboard's width and height. Read them with `get_computed_styles`.
 - Writing `get_jsx` output back drops instance overrides.
+- A component prop typed as text takes plain text only. Markup passed to `update_props` or `set_text_content` shows as raw code, and elements passed in JSX are dropped for the default label without an error. Screenshot after setting labels.
 
 ## Finish
 
