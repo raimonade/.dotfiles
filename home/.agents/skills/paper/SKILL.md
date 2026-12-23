@@ -23,11 +23,18 @@ Components and tokens belong to one file. There is no shared library: importing 
 | Work the user wants kept separate | A new empty file, plus the components it needs, copied with the script below |
 | A full snapshot or a throwaway evaluation | `create_file` with `cloneFileId`, after saying that it copies every page |
 
-Show a change to an existing page on a copy of that page, never on a simplified redraw. Ask the user to capture the live page with Paper's browser extension if there is no capture yet, `duplicate_nodes` it, and rearrange the real layers. Build every control you add or move from the file's components: list them with `get_basic_info` and read the closest match, including group components such as a filter bar, before drawing anything. Captured layers may stay for content you do not change. Never invent controls. Check the capture against the running page first: it can drop gaps between inline text, thicken hover-only or scaled lines, and shift alignment in flex and table cells.
+## Build with components only
+
+1. List the file's components with `get_basic_info` and read the closest matches, group and shell components included (page shell, sidebar, filter bar, table), before writing any JSX.
+2. Build the whole view from instances. Plain layers are only for what goes in a slot: an icon, a styled label, a spacer.
+3. When a component does not fit, work in this order: another prop, slot or variant; another component; then fix the component at its source. Compare with its code, make the change additive with the old look as the default, apply it in the system file and any copy in use, and confirm that artboards already using it look the same. If the code has the same gap, fix the code too.
+4. Never draw around a gap, and never accept a worse result because a component lacks an option.
+
+When changing an existing page, ask for a capture of the live page from Paper's browser extension. Use it as the reference to match, not as layers to design with. Check it against the running page: a capture can drop gaps between inline text, thicken scaled lines, and shift alignment. Never invent controls the page does not have.
 
 Do not clone a file to borrow its components. The clone carries every page, and its components stop following the original.
 
-Adding a page to the system file changes no component. Updating a component changes every instance in the file, so ask before doing that during an exploration.
+Adding a page to the system file changes no component. Changing how a component looks by default changes every instance in the file, so ask first. An additive option does not need asking.
 
 ## Copy between files
 
@@ -50,6 +57,7 @@ Paper Desktop serves MCP over HTTP at `http://127.0.0.1:29979/mcp`, so a script 
 
 ## Traps
 
+- The first screenshot of an artboard can differ from later ones. Before calling a component change a regression, take the screenshot again.
 - A new file has no tokens. A component that uses a missing token is rejected, so create tokens first.
 - `create_tokens` reports errors per token while the call succeeds. Create an alias after the token it points to.
 - `create_page` puts the page after the one the user is viewing. Move it with `arrange_pages`, which needs the complete page list, dividers included.
