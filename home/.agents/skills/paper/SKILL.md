@@ -23,6 +23,8 @@ Components and tokens belong to one file. There is no shared library: importing 
 | Work the user wants kept separate | A new empty file, plus the components it needs, copied with the script below |
 | A full snapshot or a throwaway evaluation | `create_file` with `cloneFileId`, after saying that it copies every page |
 
+Show a change to an existing page on a copy of that page, never on a simplified redraw. Ask the user to capture the live page with Paper's browser extension if there is no capture yet, `duplicate_nodes` it, and rearrange the real layers. Draw only what the page does not have, and never invent controls. Check the capture against the running page first: it can drop gaps between inline text, thicken hover-only or scaled lines, and shift alignment in flex and table cells.
+
 Do not clone a file to borrow its components. The clone carries every page, and its components stop following the original.
 
 Adding a page to the system file changes no component. Updating a component changes every instance in the file, so ask before doing that during an exploration.
@@ -56,4 +58,4 @@ Paper Desktop serves MCP over HTTP at `http://127.0.0.1:29979/mcp`, so a script 
 
 ## Finish
 
-Call `finish_working_on_nodes`, link the page, and name what you changed without node IDs. Archive scratch files you created; archiving can be undone with `unarchive_resources`.
+Call `finish_working_on_nodes`, link the page, and name what you changed without node IDs. Before archiving a file, even one you created, look for frames you did not make: the user may be working in it. Archive scratch files you created; archiving can be undone with `unarchive_resources`.
