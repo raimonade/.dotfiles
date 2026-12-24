@@ -25,6 +25,7 @@ Personal defaults; a local repo `AGENTS.md` / `GEMINI.md` wins. On demand: `~/.a
 - Repo conventions win over these preferences. In new code I prefer expected failures as typed return values rather than throws, input parsed into domain types at the edge, tagged unions over boolean flags, and tests through public interfaces rather than internal mocks.
 - Mark a deliberate shortcut with its limit and upgrade path: `// shortcut: global lock; per-account locks if throughput matters`.
 - Finish the whole task. If something is blocked, continue with everything that doesn't depend on it. When background work ends, read its output and carry on.
+- Avoid tiny single-fix PRs, especially on big work stretches (audits, cleanups, bug sweeps, refactors): batch related verified commits onto cohesive medium domain branches, test and review thoroughly on the branch first, and open a small number of clean PRs that fit smaller daytime review windows (09:00–17:00 EET). Keep risky migrations, production hotfixes, and CODEOWNERS-gated paths isolated from general cleanups.
 
 ## What needs my OK
 
