@@ -128,5 +128,9 @@
       "copy-prompt"
     ]
   },
-  "inboxSidebarRev": 1
+  "inboxSidebarRev": 1,
+  "displayOptions": {
+    "showGrid": false
+  },
+  "inboxListStart": "grouped"
 }
