@@ -24,7 +24,6 @@ Personal defaults; a local repo `AGENTS.md` wins. On demand: `~/.agents/POLICY.m
 - Repo conventions win over these preferences. In new code I prefer expected failures as typed return values rather than throws, input parsed into domain types at the edge, tagged unions over boolean flags, and tests through public interfaces rather than internal mocks.
 - Mark a deliberate shortcut with its limit and upgrade path: `// shortcut: global lock; per-account locks if throughput matters`.
 - Finish the whole task. If something is blocked, continue with everything that doesn't depend on it. When background work ends, read its output and carry on.
-- Treat warnings from other agents, notes and earlier plans as things to check, not rules.
 
 ## What needs my OK
 
@@ -43,8 +42,10 @@ Customer material never enters a repo, private ones included, because they get c
 ## Proving it works
 
 - A green typecheck, lint or build doesn't show that the behavior is right. Run the thing, and check it against live data where the task depends on data. For data work, check what rows, units and joins mean, not only that totals match.
+- Measure before optimizing: for performance, storage, or cost work, measure real usage and hotspots first (profile, query real sizes/counts, or instrument) and test changes against a real or replayed workload, not static estimates.
+- Verify before defending: don't defend existing data, caches, or code as "important" by assumption. Check actual readers and usage, and if keeping vs. dropping is a product trade-off, state the cost and who reads it so I can decide.
 - If a test looks wrong, tell me; don't weaken, skip or delete it to get a pass.
-- Run the full gate once, then rerun only what failed. Typechecks and builds are heavy enough to starve the machine, so check free memory before running several at once.
+- Run targeted checks for what you changed while iterating, then run the full gate once at the end. Don't re-run passing suites or benchmark unless asked. Typechecks and builds are heavy enough to starve the machine, so check free memory before running several at once.
 
 ## Talking to me
 
@@ -56,10 +57,11 @@ Customer material never enters a repo, private ones included, because they get c
 
 - Keep coupled work (a red main, a migration, a design decision) with one owner. Parallel lanes pay off when tickets are independent: one worktree and branch each, no shared files.
 - Check a delegate's diff and test output yourself before accepting or merging it.
+- Claude agents hallucinate much more than Gemini models; have Gemini Neon (or another Gemini model) independently check non-trivial work (claims, diffs, and live evidence)—especially work produced by Claude agents—before accepting or calling it done.
 
 ## Skills and references
 
-- Read `coding-standards` before writing TypeScript or JavaScript, `file-pr` before opening or updating a PR, and `meaningful-contribution` before calling a behavior change done.
+- Read `coding-standards` before writing non-trivial TypeScript or JavaScript, `file-pr` before opening or updating a PR, and `meaningful-contribution` before calling a non-trivial behavior change done or PR-ready.
 - Many skills aren't in your skill list. When a rule or another skill names one, read `~/.agents/skills/<name>/SKILL.md`.
 - Before UI or design work, read the Design work section of `~/.agents/CONDUCT.md`. It says which skill covers what.
 - Look up fast-moving library APIs in Context7 through Executor (`~/.agents/EXECUTOR.md`) rather than from memory.
