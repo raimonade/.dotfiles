@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+T3_BIN="${HOME}/.t3/bin/t3"
+ORCH_ROOT="${HOME}/.t3/userdata/pstack/orch"
+VAULT_ROOT="${HOME}/personal-os"
+REPO_SPOTWISE="${HOME}/Documents/Repos/spotwise-ui"
+
+now_iso="$(date -Iseconds)"
+load_avg="$(awk '{print $1, $2, $3}' /proc/loadavg 2>/dev/null || echo 'unknown')"
+wt_count="n/a"
+if [[ -d "${REPO_SPOTWISE}/.git" ]]; then
+  wt_count="$(git -C "${REPO_SPOTWISE}" worktree list 2>/dev/null | wc -l | tr -d ' ')"
+fi
+
+echo "=== COS STATUS (${now_iso}) ==="
+echo "Host: load=${load_avg} | spotwise-ui worktrees=${wt_count}"
+
+if command -v docker >/dev/null 2>&1; then
+  if docker_states="$(timeout 2 docker ps -a --format '{{.State}}' 2>/dev/null)"; then
+    running="$(grep -c '^running$' <<<"${docker_states}" || true)"
+    exited="$(grep -c '^exited$' <<<"${docker_states}" || true)"
+    # Written by spotwise-docker-reap.timer; `docker system df` itself takes up to 20 s here.
+    df_cache="${XDG_CACHE_HOME:-${HOME}/.cache}/spotwise-docker-df"
+    disk="disk usage not measured yet"
+    if [[ -s "${df_cache}" ]]; then
+      disk="$(<"${df_cache}") ($(( ($(date +%s) - $(stat -c '%Y' "${df_cache}")) / 60 ))m ago)"
+    fi
+    echo "Docker: ${running} running, ${exited} exited | ${disk}"
+  else
+    echo "Docker: not answering"
+  fi
+  stale_pg="$(docker ps --filter 'name=spotwise-pg-itest' --format '{{.Names}} ({{.Status}})' 2>/dev/null | grep -E '(([6-9]|[1-9][0-9]+) hours|day|week)' || true)"
+  if [[ -n "${stale_pg}" ]]; then
+    echo "Stale DB containers:"
+    printf '%s\n' "${stale_pg}" | sed 's/^/  - /'
+  fi
+fi
+
+echo ""
+echo "--- Needs You (T3 Workflows) ---"
+if [[ -x "${T3_BIN}" ]]; then
+  q_json="$("${T3_BIN}" workflow questions --json 2>/dev/null || echo '[]')"
+  printf '%s' "${q_json}" | node -e '
+    const raw = require("fs").readFileSync(0, "utf8").trim();
+    let parsed;
+    try { parsed = JSON.parse(raw || "[]"); } catch { console.log("  (unable to parse workflow questions)"); process.exit(0); }
+    const items = Array.isArray(parsed) ? parsed : (parsed.questions ?? parsed.items ?? []);
+    if (items.length === 0) { console.log("  0 open decisions"); process.exit(0); }
+    const urgent = items.filter((q) => (q.kind ?? q.request?.kind) === "urgent");
+    const waiting = items.filter((q) => (q.kind ?? q.request?.kind) !== "urgent");
+    console.log(`  ${urgent.length} urgent · ${waiting.length} waiting`);
+    for (const q of [...urgent, ...waiting].slice(0, 10)) {
+      const kind = q.kind ?? q.request?.kind ?? "other";
+      const title = q.request?.title ?? q.title ?? "(untitled)";
+      const id = q.runId ?? q.id ?? "";
+      console.log(`  [${kind}] ${title} (${id})`);
+    }
+  '
+else
+  echo "  (t3 CLI not found at ${T3_BIN})"
+fi
+
+echo ""
+echo "--- Pull Requests (spotwise-ui, not drafts) ---"
+"${T3_BIN}" workflow store list pull-requests/summary 2>/dev/null | node -e '
+  const line = require("fs").readFileSync(0, "utf8").split("\n").find((l) => l.startsWith("{"));
+  if (!line) { console.log("  (no check yet)"); process.exit(0); }
+  const { at, text } = JSON.parse(line);
+  const minutes = Math.round((Date.now() - Date.parse(at)) / 60000);
+  console.log(`  checked ${minutes}m ago${minutes > 30 ? " [STALE: the pull-requests workflow is not getting through]" : ""}`);
+  for (const part of text.split(" | ")) console.log(`  ${part}`);
+' || echo "  (unavailable)"
+
+echo ""
+echo "--- Keep Moving (stopped spotwise-ui threads) ---"
+"${T3_BIN}" workflow store list keep-moving 2>/dev/null | node -e '
+  const text = require("fs").readFileSync(0, "utf8");
+  if (/^keep-moving\/off\b[^\n]*\n?\s*true\b/m.test(text)) console.log("  TURNED OFF (t3 workflow store delete keep-moving/off starts it)");
+  const line = text.split("\n").find((l) => l.startsWith("{") && l.includes("\"text\""));
+  if (!line) { console.log("  (nothing read yet)"); process.exit(0); }
+  const { at, text: said } = JSON.parse(line);
+  console.log(`  last read something ${Math.round((Date.now() - Date.parse(at)) / 60000)}m ago`);
+  for (const part of said.split(" | ")) console.log(`  ${part}`);
+' || echo "  (unavailable)"
+
+echo ""
+echo "--- Active Desks ---"
+found_desk=0
+if [[ -d "${ORCH_ROOT}" ]]; then
+  while IFS= read -r desk_file; do
+    found_desk=1
+    rel="${desk_file#"${ORCH_ROOT}"/}"
+    mtime="$(stat -c '%Y' "${desk_file}" 2>/dev/null || echo 0)"
+    age_h="$(( ($(date +%s) - mtime) / 3600 ))"
+    echo "  * ${rel} (updated ${age_h}h ago)"
+    grep -E '^(Thread|Goal|Mode|Status|PRs|Open Decisions|Next):' "${desk_file}" 2>/dev/null | head -n 7 | sed 's/^/      /' || true
+  done < <(find "${ORCH_ROOT}" -maxdepth 3 -name 'desk.md' -type f 2>/dev/null | sort)
+fi
+if [[ "${found_desk}" -eq 0 ]]; then
+  echo "  (no desk.md files under ${ORCH_ROOT})"
+fi
+
+echo ""
+echo "--- Personal OS Vault ---"
+if [[ -d "${VAULT_ROOT}/.git" ]]; then
+  last_ts="$(git -C "${VAULT_ROOT}" log -1 --format='%ct' 2>/dev/null || echo 0)"
+  last_date="$(git -C "${VAULT_ROOT}" log -1 --format='%ci %s' 2>/dev/null || echo 'unknown')"
+  age_h="$(( ($(date +%s) - last_ts) / 3600 ))"
+  stale_flag=""
+  if [[ "${age_h}" -gt 24 ]]; then stale_flag=" [STALE >24h]"; fi
+  inbox_lines="$(grep -cve '^[[:space:]]*$' "${VAULT_ROOT}/inbox.md" 2>/dev/null || true)"
+  inbox_lines="${inbox_lines:-0}"
+  echo "  Last commit: ${last_date} (${age_h}h ago)${stale_flag}"
+  echo "  inbox.md non-empty lines: ${inbox_lines}"
+else
+  echo "  (vault missing at ${VAULT_ROOT})"
+fi
