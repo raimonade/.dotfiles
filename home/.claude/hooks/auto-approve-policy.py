@@ -25,7 +25,7 @@ ALLOW_RESPONSE = json.dumps(
 
 SENSITIVE_PATH_RE = re.compile(
     r"(^|/|\s|['\"=])("
-    r"\.env(\.[A-Za-z0-9_.-]+)?|"
+    r"\.env(?!(?:\.(?:example|sample|template|schema|dist))(?:\s|$|['\"/]))(\.[A-Za-z0-9_.-]+)?|"
     r"\.dev\.vars|"
     r"secrets/|"
     r"terraform\.tfstate(\.backup)?|"

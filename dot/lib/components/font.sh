@@ -1,9 +1,10 @@
-# MonoLisa, cloned from a private GitHub repo with the GitHub SSH key (ssh_key
-# component) into ~/Library/Fonts or ~/.local/share/fonts. Asks first, so
-# `dot update` only reports whether it is installed.
-__define_component font all optional "MonoLisa font"
+# IBM Plex Mono font (configured in Ghostty and Rex). Installed via Homebrew
+# cask on macOS, or checked in ~/.local/share/fonts on Linux.
+__define_component font all optional "IBM Plex Mono font"
 
-FONT_REPO_URL="git@github.com:dmmulroy/mono-lisa.git"
+FONT_DISPLAY_NAME="IBM Plex Mono"
+FONT_FILE_GLOB="IBMPlexMono*"
+FONT_BREW_CASK="font-ibm-plex-mono"
 
 component_font_install() {
     __install_font
@@ -11,77 +12,50 @@ component_font_install() {
 
 component_font_update() {
     if __font_installed; then
-        __print_success "MonoLisa is installed"
+        __print_success "${FONT_DISPLAY_NAME} is installed"
     else
-        __print_warning "MonoLisa is not installed (run: ${SCRIPT_NAME} init --only font)"
+        __print_warning "${FONT_DISPLAY_NAME} is not installed (run: ${SCRIPT_NAME} init --only font)"
     fi
 }
 
 component_font_check() {
-    __doctor_check --warn --hint "run: ${SCRIPT_NAME} init --only font" "MonoLisa is installed" __font_installed
+    __doctor_check --warn --hint "run: ${SCRIPT_NAME} init --only font" "${FONT_DISPLAY_NAME} is installed" __font_installed
 }
 
-__font_install_dir() {
+__font_install_dirs() {
     if [[ "$DOT_OS" == "linux" ]]; then
-        printf '%s\n' "${HOME}/.local/share/fonts"
+        printf '%s\n' "${HOME}/.local/share/fonts" "/usr/share/fonts"
     else
-        printf '%s\n' "${HOME}/Library/Fonts"
+        printf '%s\n' "${HOME}/Library/Fonts" "/Library/Fonts"
     fi
 }
 
 __font_installed() {
     local font_dir
-    font_dir="$(__font_install_dir)"
-    [[ -d "$font_dir" ]] && [[ -n "$(find "$font_dir" -maxdepth 3 -iname 'MonoLisa*' -print -quit 2>/dev/null)" ]]
+    while IFS= read -r font_dir; do
+        if [[ -d "$font_dir" ]] && [[ -n "$(find "$font_dir" -maxdepth 3 -iname "$FONT_FILE_GLOB" -print -quit 2>/dev/null)" ]]; then
+            return 0
+        fi
+    done < <(__font_install_dirs)
+    return 1
 }
 
 __install_font() {
     if __font_installed; then
-        __print_success "MonoLisa is already installed"
-        return 0
-    fi
-    local github_private_key
-    if ! github_private_key=$(__existing_github_private_key); then
-        __print_warning "GitHub SSH key not found. Skipping font installation"
+        __print_success "${FONT_DISPLAY_NAME} is already installed"
         return 0
     fi
 
-    if ! __confirm "Have you added the SSH key to your GitHub account?" "n"; then
-        __print_warning "Skipping font installation"
-        return 0
-    fi
-
-    local font_temp_dir
-    font_temp_dir=$(mktemp -d)
-    local font_install_dir
-    font_install_dir="$(__font_install_dir)"
-
-    __print_info "Cloning font repository..."
-    if GIT_SSH_COMMAND="ssh -i '$github_private_key' -o IdentitiesOnly=yes" git clone "$FONT_REPO_URL" "$font_temp_dir"; then
-        __print_success "Repository cloned successfully"
-
-        mkdir -p "$font_install_dir"
-        __print_info "Installing font files..."
-
-        local font_count=0
-        while IFS= read -r -d '' font_file; do
-            cp "$font_file" "$font_install_dir/"
-            ((++font_count))
-        done < <(find "$font_temp_dir" -type f \( -name '*.otf' -o -name '*.ttf' \) -print0)
-
-        if [[ $font_count -gt 0 ]]; then
-            if [[ "$DOT_OS" == "linux" ]] && __command_exists fc-cache; then
-                fc-cache -f "$font_install_dir" >/dev/null
-            fi
-            __print_success "Installed $font_count font files"
-        else
-            __print_warning "No font files found in repository"
+    if [[ "$DOT_OS" == "darwin" ]] && __command_exists brew; then
+        __print_info "Installing ${FONT_DISPLAY_NAME} via Homebrew..."
+        if brew install --cask "$FONT_BREW_CASK"; then
+            __print_success "${FONT_DISPLAY_NAME} installed"
+            return 0
         fi
-    else
-        __print_error "Failed to clone font repository"
-        rm -rf "$font_temp_dir"
+        __print_error "Failed to install ${FONT_DISPLAY_NAME}"
         return 1
     fi
 
-    rm -rf "$font_temp_dir"
+    __print_warning "Install ${FONT_DISPLAY_NAME} into ~/.local/share/fonts (or your distro font package)"
+    return 0
 }

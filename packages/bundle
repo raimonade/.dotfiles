@@ -2,8 +2,6 @@
 # Note: require_sha disabled to prevent installation failures
 cask_args appdir: "/Applications"
 
-tap "abue-ammar/tinycast"
-
 brew "ast-grep"
 brew "bats-core"
 brew "btop"
@@ -40,5 +38,4 @@ cask "ghostty"
 cask "orbstack"
 cask "raycast"
 # cask "spotify"
-cask "abue-ammar/tinycast/tinycast"
 cask "zed@preview"

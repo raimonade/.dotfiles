@@ -21,12 +21,10 @@ REX_DEFAULTS_DOMAIN="$REX_BUNDLE_ID"
 REX_APP_SETTINGS_FILE="${HOME_DIR}/.config/rex/macos-defaults.conf"
 REX_THEME_NAME="catppuccin-macchiato"
 REX_THEME_IMPORT_ACTION="import_catppuccin_macchiato"
-# Lua rocks for the Rex config (Lua 5.1), in a tree of their own. The config puts
-# ${REX_LUA_ROCKS_TREE}/share/lua/5.1 on package.path (rex/dmmulroy/twitch_chat/shared.lua).
-# REX_LUA_ROCKS_SERVER (optional) adds a server, e.g. file:// of a local
-# distilled-lua scripts/build_rocks.sh output, before the rocks are published.
+# Lua rocks for the Rex config (Lua 5.1), in a tree of their own. Upstream uses
+# twitch-lua here; leave empty when no custom Lua rocks are needed.
 REX_LUA_ROCKS_TREE="${REX_LUA_ROCKS_TREE:-${HOME}/.local/share/rex/rocks}"
-REX_LUA_ROCKS=(twitch-lua)
+REX_LUA_ROCKS=()
 # Linux: Rex's server package (apt/dnf/pacman repo or tarball, picked by the
 # script). Re-running the script upgrades Rex and keeps the channel.
 REX_LINUX_INSTALL_URL="https://pkgs.superlogical.com/rex/install.sh"
@@ -79,14 +77,16 @@ component_rex_check() {
         __doctor_check --warn --hint "run: ${SCRIPT_NAME} init --only rex" "Rex is installed" __rex_app_path
         __doctor_check --warn --hint "remove the extra copies dot does not update (see: ${SCRIPT_NAME} update --only rex)" \
             "Only one Rex app is installed" __rex_single_app
-        if __command_exists luarocks; then
-            local rock
-            for rock in "${REX_LUA_ROCKS[@]}"; do
-                __doctor_check --warn --hint "run: ${SCRIPT_NAME} update --only rex" \
-                    "Rex Lua rock ${rock} is installed" __rex_luarocks show "$rock"
-            done
-        else
-            __print_warning "luarocks not found (brew \"luarocks\" in packages/bundle)"
+        if (( ${#REX_LUA_ROCKS[@]} > 0 )); then
+            if __command_exists luarocks; then
+                local rock
+                for rock in "${REX_LUA_ROCKS[@]}"; do
+                    __doctor_check --warn --hint "run: ${SCRIPT_NAME} update --only rex" \
+                        "Rex Lua rock ${rock} is installed" __rex_luarocks show "$rock"
+                done
+            else
+                __print_warning "luarocks not found (brew \"luarocks\" in packages/bundle)"
+            fi
         fi
     fi
     __doctor_check --warn --hint "run: ${SCRIPT_NAME} stow" "Rex config is stowed" __path_is_stowed .config/rex
@@ -441,6 +441,7 @@ __rex_luarocks() {
 # `luarocks install` keeps an installed rock unless a newer version is published.
 # Failures only warn: the config skips twitch-lua (falls back to twt) without it.
 __install_rex_lua_rocks() {
+    (( ${#REX_LUA_ROCKS[@]} > 0 )) || return 0
     if ! __command_exists luarocks; then
         __print_warning "luarocks not found (brew \"luarocks\" in packages/bundle); skipping Rex Lua rocks"
         return 0
