@@ -56,7 +56,7 @@ Installation uses standard permission mode; telemetry is disabled locally.
 ## Upstream provenance and updates
 
 Synced from the installed `cua-driver` binary by `dot update` (`cua-driver
-skills update --all-platforms`, currently `cua-driver-rs-v0.73.6`).
+skills update --all-platforms`; check `cua-driver --version` for the live binary).
 The upstream pack is retained, with a local entry-point note in `SKILL.md`.
 On updates, preserve this file and that note; review guidance against the
 installed binary.

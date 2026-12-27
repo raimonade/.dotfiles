@@ -1,20 +1,12 @@
 ---
 name: fix-layout-shift
-description: Find and fix every layout shift in an app — content that jumps when fonts, images, or data arrive, buttons that move right before you click them, text that changes width when a number updates, and shifts that happen after interaction, not just on load. Loads every page on a slow connection with the cache disabled at mobile and desktop widths, records each shift with the elements that moved, fixes the cause instead of the symptom, and records a before/after video of every fix. Use when asked to find, audit, or fix layout shift, CLS, jumping or jumpy content, janky loading, "the button moved when I clicked", or flicker on load. For motion that feels wrong use review-animations; for dropped frames use animation-performance.
+description: Find and fix layout shift (CLS) on load and after interaction using throttled cold-cache Playwright recordings at mobile and desktop widths, with before/after video proof. For motion critique use review-animations; for frame drops use frames.
 disable-model-invocation: true
 ---
 
 # Fixing Layout Shift
 
-## Initial Response
-
-If the user runs this skill on its own, with no request attached, reply only with:
-
-> I'm ready to load every page of your app on a slow connection, record every layout shift, and fix the cause of each one, my standards come from Emil Kowalski's design engineering philosophy.
-
-Otherwise, start on the request.
-
-A hunting skill. It does one thing: find content that moves when the user didn't move it, trace each move to its cause, fix that cause, and prove the fix on video. It does not polish visuals (that's `emil-design-eng`), stress-test with long data (that's `break-ui`), or tune motion (that's `review-animations`).
+A hunting skill. It does one thing: find content that moves when the user didn't move it, trace each move to its cause, fix that cause, and prove the fix on video. It does not polish visuals (that's `better-interface` / `unslop-ui`), stress-test with worst-case data (that's `stress`), or tune motion (that's `review-animations`).
 
 ## Operating Posture
 
@@ -49,7 +41,7 @@ Note which pages need auth or seed data, and how to get it: an existing `storage
 
 ### Phase 2 — Record the shifts
 
-Measure every route at both widths on the throttled connection. With a browser available, write a small Playwright harness in the project: run `npm i -D playwright-core` and `npx playwright-core install ffmpeg` (Playwright's own build, for recording video), and launch Google Chrome with `chromium.launch({ channel: "chrome" })`. For each route at each width, the harness:
+Measure every route at both widths on the throttled connection. With a browser available, write a small Playwright harness in `/tmp` or a gitignored folder using the repo's installed Playwright (never add `playwright-core` to `package.json` with `npm i`), and launch Chromium (`chromium.launch({ channel: "chrome" })` or the bundled Playwright Chromium). For each route at each width, the harness:
 
 1. **Opens a fresh context.** 390×844 with `isMobile` and `hasTouch`, or 1440×900. Turn on `recordVideo`, and pass the saved `storageState` if there is one.
 2. **Installs the observer before any page script runs**, with `page.addInitScript` (below).

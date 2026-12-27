@@ -1,6 +1,7 @@
 ---
 name: browse
 description: Drive the user's Helium browser through the browse MCP server. Use for web tasks that need the user's logins, for operating a web app (click, fill, submit, screenshot), and for capturing a page's network or console.
+disable-model-invocation: true
 ---
 
 # browse

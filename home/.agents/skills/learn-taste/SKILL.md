@@ -22,7 +22,7 @@ It does one thing: write rules. It never changes component code, and it never ad
 
 ### Phase 1: Collect corrections
 
-Read the current conversation from the first turn. If the user names earlier sessions and you can read their transcripts (Claude Code stores them as JSONL under `~/.claude/projects/<project>/`), read those too.
+Read the current conversation from the first turn. If the user names earlier sessions and you can read their transcripts (e.g., `~/.claude/projects/<project>/`, `~/.pi/agent/sessions/`, or Antigravity `transcript.jsonl`), read those too.
 
 Explicit corrections are the minority. Look for all five signals:
 
@@ -73,7 +73,7 @@ Pick the narrowest level that would have prevented the mistake on the next, diff
 
 If the same correction came up on two or more different components, that's evidence for the class level. If two levels both seem right, ask.
 
-Write the rule strictly: values and token names from this codebase, "always" or "never", no "prefer" or "try to". Use softer wording only when the user framed it as a preference.
+Write the rule strictly using semantic token names and classes from this codebase ("always" or "never", no "prefer" or "try to"). Reference the design system's token source rather than copying raw hex/px token values into `DESIGN.md` so tokens don't drift. Use softer wording only when the user framed it as a preference.
 
 Then the why. Use the user's reason, in their words, when they gave one. Otherwise write your best candidate, mark it *inferred*, and put it in the questions for the user.
 

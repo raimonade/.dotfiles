@@ -1,11 +1,11 @@
 ---
 name: paper
-description: Work with Paper (paper.design) files through the Paper MCP. Covers where new work goes, how to reuse components, and copying components, tokens or artboards from one Paper file to another. Use before creating, cloning, reading or drawing in a Paper file, and when the user mentions Paper or an app.paper.design link.
+description: Work with Paper (paper.design) files and design systems through the Paper MCP. Covers file placement, component-only building, cross-file copying, and design-system lifecycle (setup, tokens, options, iteration, review, landing). Use before creating, cloning, reading, or drawing in Paper, or when the user mentions Paper or an app.paper.design link.
 ---
 
 # Paper
 
-The server's own guides explain drawing. This skill adds what they leave out: where work goes, what cannot cross files, and how to copy the parts you need. For design-system work, also load `paper-ds-canvas` and the matching `paper-ds-*` skill. Where those say `write_html`, use `write_jsx`; Paper has deprecated the former.
+The server's own guides explain drawing. This skill adds what they leave out: where work goes, component-only rules, cross-file copying, MCP traps, and the design-system lifecycle (references below).
 
 ## Before the first write
 
@@ -26,7 +26,7 @@ Components and tokens belong to one file. There is no shared library: importing 
 ## Build with components only
 
 1. List the file's components with `get_basic_info` and read the closest matches, group and shell components included (page shell, sidebar, filter bar, table), before writing any JSX.
-2. Build the whole view from instances. Plain layers are only for what goes in a slot: an icon, a styled label, a spacer.
+2. Build the whole view from instances (`write_jsx` + `paper:components/`). Plain layers are only for what goes in a slot: an icon, a styled label, a spacer.
 3. When a component does not fit, work in this order: another prop, slot or variant; another component; then fix the component at its source. Compare with its code, make the change additive with the old look as the default, apply it in the system file and any copy in use, and confirm that artboards already using it look the same. If the code has the same gap, fix the code too.
 4. Never draw around a gap, and never accept a worse result because a component lacks an option.
 
@@ -35,6 +35,23 @@ When changing an existing page, ask for a capture of the live page from Paper's 
 Do not clone a file to borrow its components. The clone carries every page, and its components stop following the original.
 
 Adding a page to the system file changes no component. Changing how a component looks by default changes every instance in the file, so ask first. An additive option does not need asking.
+
+## Design-system lifecycle (load on demand)
+
+For projects maintaining a `paper-ds.json` manifest (e.g. `design/paper/paper-ds.json`), **query `paper-ds.json` with `jq` — never read the whole file into context** (it can exceed 700 KB). Load [references/ds-canvas.md](references/ds-canvas.md) before writing to a design-system file, [references/ds-versioning.md](references/ds-versioning.md) when updating revisions, and the matching playbook:
+
+| Request | Reference |
+| --- | --- |
+| Canvas drawing rules, dark-mode tokens, artboard placement, Paper limits | [references/ds-canvas.md](references/ds-canvas.md) |
+| Manifest schema & revision checkpoints (`schemaVersion: 2`) | [references/ds-versioning.md](references/ds-versioning.md) |
+| Explore / compare directions (component, block, or page option sheets) | [references/ds-explore.md](references/ds-explore.md) |
+| Iterate on selected nodes, review in context, or land approved design/code | [references/ds-change.md](references/ds-change.md) |
+| First-time setup, sync/pull tokens, or organize/audit pages | [references/ds-setup.md](references/ds-setup.md) |
+
+Core DS invariants:
+- Re-read source and Paper before every round; preserve user canvas edits as new input.
+- Keep baseline, proposed draft, approval, and implementation strictly separate. A recommendation or selection is not approval, and approval is not implementation.
+- Keep critique, findings, and comments in chat — never drawn on option or review sheets.
 
 ## Copy between files
 

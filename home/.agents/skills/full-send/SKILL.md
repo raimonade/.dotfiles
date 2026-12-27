@@ -22,24 +22,7 @@ The user grants you permission to:
 
 ## Testing permission
 
-A "full send" request is the permission. If a project file or other
-instruction says to ask before a test method, or to leave testing to the
-user, this request replaces that rule for this task.
-
-That includes ask-first rules for computer use, browser automation,
-simulators and devices, running the app or a dev server, screenshots, and
-visual checks. Use the method that gives direct proof. List it in the
-report.
-
-Rules about how to test still apply. Follow rules that name the correct
-command, fixture, or check. This permission only removes the ask-first or
-leave-it-to-the-user step. If a preferred method cannot prove the change,
-use a gated method under this permission.
-
-It covers only the tests needed for this task. It does not add permission
-for the steps under "Asking the user", such as production changes or data
-deletion. It also does not bypass a harness or system approval prompt if
-one appears.
+A "full send" request overrides ask-first or leave-it-to-the-user testing rules for this task (browser automation, computer use, dev servers, screenshots, simulators). Rules about *how* to test still apply, and this grant never covers production changes, data deletion, or bypassing system approval prompts.
 
 ## Steps
 
@@ -48,9 +31,7 @@ one appears.
    that could. If you are on the default branch, create a branch first.
 2. **Prove it.** Get proof for every change you made. See "Proof".
 3. **Get feedback.** Use the `opus-loop` skill to verify changes.
-4. **File the PR** with the `file-pr` skill. Rebase onto the latest default
-   branch first. Add one short line to the description that says how you proved
-   the change.
+4. **File the PR** with the `file-pr` skill (follow the repo's draft/ready and rebase policy). Add one short line to the description that says how you proved the change.
 5. **Babysit the PR** with the `babysit-pr` skill. Fix real findings and CI
    failures. Get proof for each fix before you push it.
 6. **Merge** when the merge gate passes.
@@ -65,21 +46,7 @@ Code that is `watch_pull_request`. If you stop before the merge, call
 
 ## Proof
 
-Proof is evidence you observed yourself in this session: command output, a
-reproduction, a screenshot. Satisfy the `meaningful-contribution` gate. Use the
-most direct proof the change allows:
-
-- Reproduce the original failure, apply the fix, then watch the same
-  reproduction pass.
-- Run the checks that the repo's CI runs (typecheck, lint, tests).
-- Add one focused test that fails without the fix, when the behavior has none
-  and the repo has a test setup.
-- For UI and runtime behavior, run the app and look at the change. Green mocked
-  tests do not prove that the user experience works. Attach screenshots to the
-  PR when they help and you have a way to upload them.
-
-When you cannot find a way to prove a change, you do not have full confidence.
-Ask the user.
+Satisfy the `meaningful-contribution` proof gate directly in this session (real boundary observation, regression test that fails without the fix, repo CI checks). When you cannot prove a change, stop and ask the user.
 
 ## Merge gate
 
@@ -90,8 +57,7 @@ Full confidence means all of these are true on the latest commit:
 - Review bots have finished, and each finding is fixed or dismissed with a
   written reason.
 - No human review still requests changes.
-- The branch is up to date with the default branch, and GitHub reports it as
-  mergeable.
+- GitHub reports the PR as mergeable (for repos without a merge queue, also ensure the branch is up to date with base; for merge-queue repos, update only on conflict).
 
 Merge with the method the repo uses. Check the allowed methods and recent merged
 PRs. If the repo uses a merge queue or auto-merge, stay until GitHub reports the

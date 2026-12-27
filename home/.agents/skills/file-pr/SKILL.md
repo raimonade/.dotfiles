@@ -12,7 +12,7 @@ A reviewer should understand the change, see that it works, and be able to try i
 - Check whether a PR for this branch already exists. Review the diff locally against the base branch (usually `origin/main`) to confirm its contents match the goal.
 - **Autonomy:** for routine low-risk changes with green checks, open or update the PR directly without waiting for draft approval, unless the user asked to review the body first.
 - Check the title, description, quotes, and attachments for secrets and customer/private material before submission.
-- **No AI attribution:** never add "Written by an AI agent on behalf of @handle", AI disclosure banners, "Generated with…" footers, or `Co-Authored-By` trailers in PR titles, descriptions, or commits. Keep the repository's PR template if it has one.
+- Keep the repository's PR template if it has one (the repo's template wins over the defaults below). No AI attribution or `Co-Authored-By` trailers (`BASE.md`).
 
 ## 2. Title
 
@@ -38,7 +38,7 @@ Write the description the way you would explain the work to a colleague. Don't l
 
    | Change | Evidence |
    | --- | --- |
-   | UI | Before and after screenshots of the same element, same viewport and crop (plus phone width when layout is involved). Short video for motion, hover, or multi-step flows. Capture with `browse` or `preview_*`. |
+   | UI | Before and after screenshots of the same element, same viewport and crop (plus phone width when layout is involved). Short video for motion, hover, or multi-step flows. Capture with `preview_*` or `browse`. |
    | CLI or build | Real output of the same command before and after, exit code included. Never retype or tidy it. |
    | Bug fix | Input and result before and after, and the regression test that failed first. |
    | Performance | What you measured and how (machine, runs, inputs), numbers on both sides, and variance across runs. |
@@ -47,14 +47,14 @@ Write the description the way you would explain the work to a colleague. Don't l
    | Anything else | A small table, diagram, or HTML comparison. |
 
 4. **Context the diff can't show:** trade-offs, migrations, what you tried that didn't work, what's left to do.
-5. **What CI doesn't show:** in plain sentences, note any check that failed, checks you ran locally that CI doesn't run, manual checks (real device, real project, browser), and what remains unverified. Don't restate green CI checks (lint, typecheck, unit tests) the reviewer already sees on the PR.
+5. **What CI doesn't show:** in plain sentences, note any check that failed, checks you ran locally that CI doesn't run, manual checks (real device, real project, browser), and what remains unverified. Don't restate green CI checks the reviewer already sees unless the repo's PR template asks for them.
 6. **ELI5:** two or three plain sentences someone outside the project would follow, in `<details><summary>ELI5</summary> … </details>` at the end.
 
 Keep prose short. Never spend it on file lists, commit lists, or restating the diff. Snippets and captured output are evidence, not prose.
 
 ## 4. Keep it honest
 
-- "After" is the current branch; "Before" is production, the base branch, or the last deploy. Never revert, stash, or switch branches to fake a "before".
+- "After" is the current branch; "Before" is production, the base branch, or the last deploy. Never revert or stash in your active checkout to fake a "before"; when you need a clean local base run, use a temporary `git worktree` inside `$(mktemp -d)` so `git status --short` stays clean.
 - Look at every capture before embedding it, and check that every image URL loads.
 - Embed evidence rather than only describing it. Use only real captured output—never invent numbers or leave placeholders. A code or `diff` block holds real output only; write summaries ("31 passed") as a sentence.
 - Capture demo or sanitised data only: no real users, tokens, emails, or private messages.
@@ -62,9 +62,10 @@ Keep prose short. Never spend it on file lists, commit lists, or restating the d
 - Never commit screenshots or videos to the branch; upload them to the PR (or say why you couldn't).
 - **Security fixes:** don't publish a reproduction, payload, or exploit in a public PR; describe impact at a high level and follow the project's security policy.
 
-## 5. Submitting
+## 5. Submitting and comments
 
-- Open a real PR rather than a draft so review bots run.
+- Follow the repository's draft/ready policy (e.g., open as a draft when the repo gates CI runners on ready PRs); otherwise open a real PR so review bots run.
+- Attach local screenshots/videos without committing them (`gh` 2.99+): write `body.md` in a temp folder with relative media paths (`./before.png`), then run `gh pr edit <n> --body-file body.md --attach ./before.png --attach ./after.png`, read the body back to verify every URL loads (videos append to the end of the body — move them under their caption), and delete the temp folder.
 - If `gh pr create` fails on GraphQL rate limits, open it through REST with `gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<file>`.
 - If the user also asked to babysit it, continue with `~/.agents/skills/babysit-pr/SKILL.md`.
-- Do not post a follow-up PR comment unless it serves the user's request; when one is needed, read `~/.agents/skills/leaving-pr-comments/SKILL.md`.
+- Do not post a follow-up PR comment unless it serves the user's request. When posting a GitHub comment, lead with the conclusion, cite code/checks, avoid filler and AI attribution, verify GitHub returned the comment URL, and resolve a review thread only after its reply succeeded.

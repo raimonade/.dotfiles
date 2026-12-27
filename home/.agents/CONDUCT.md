@@ -33,10 +33,9 @@ The always-on subset lives in `home/.agents/BASE.md` (rendered with `home/.agent
 - A delegated design brief is self-contained: goal, routes/files, constraints, design context, accessibility, deliverable, verification, report shape.
 - Verify meaningful UI changes in a browser before handoff.
 - Never draw by hand what the design system already has, in Paper or in code. List its components first, group components included. If one does not fit, work in this order: another prop, slot or variant; another component; then fix the component at its source, in code and in Paper together. Never draw around a gap or accept a worse result because of one.
-- Load `PRODUCT.md`, `DESIGN.md` and the repo's design-system skill first. Explore directions in Paper with `paper-ds-options`; compare against one named reference with `match`.
-- Check a running surface by what changed: worst-case data with `stress`, widths, zoom and locales with `viewports`, focus and tab order with `keyboard`, pixel and radius drift with `alignment`, interaction latency with `frames`.
-- Review a diff with `interface-review` and a whole surface with `better-interface`. Motion: `animate` to build, `review-animations` to critique. Last pass for AI-looking UI: `unslop-ui`. Shift Nudge critique: `nudge`.
-- Use `impeccable` only when asked by name, and only `polish`, `audit`, `harden`, `distill` or `onboard`. Its other modes restyle a tokenized kit.
+- Load `PRODUCT.md`, `DESIGN.md` and the repo's design-system skill first. Explore directions and iterate in Paper with `paper` (see its `references/ds-*.md` playbooks); compare against one named reference with `match`.
+- Check a running surface by what changed: worst-case data with `stress`, widths, zoom and locales with `viewports`, focus and tab order with `keyboard`, pixel and radius drift with `alignment`, interaction latency with `frames`, layout shift with `fix-layout-shift`.
+- Review a diff with `interface-review` and a whole surface with `better-interface`. Motion: `animate` to build, `review-animations` to critique (`animate` and `review-animations` own motion values; `better-motion` applies only inside `better-interface`). Last pass for AI-looking UI: `unslop-ui`. Shift Nudge critique: `nudge`.
 - Put a repeated taste correction into `DESIGN.md` or lint through `learn-taste`.
 
 ## Error messages

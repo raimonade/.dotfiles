@@ -1,117 +1,91 @@
 ---
 name: review-animations
-description: Reviews animation and motion code against a high craft bar derived from Emil Kowalski's design engineering philosophy. Default to flagging; approval is earned.
+description: Review animation and motion code for feel, interruptibility, GPU performance, and removal hazards. Default to flagging; approval is earned.
 disable-model-invocation: true
 ---
 
 # Reviewing Animations
 
-## Initial Response
+**Precedence:** Repository `DESIGN.md` and design-system kit tokens win over the default heuristics below (for example, when `DESIGN.md` specifies plain cross-fades for in-place content swaps or a specific press transform, do not flag kit-compliant code).
 
-If the user runs this skill on its own, with no request attached, reply only with:
+For exact reference values (curves, durations, spring defaults, recipes, choreography, gestures), load `../animate/SKILL.md` (and its `CHOREOGRAPHY.md` / `GESTURES.md` companions as needed).
 
-> I'm ready to review your animations against a high craft bar, my standards come from Emil Kowalski's animation philosophy.
+## The Ten Standards
 
-Otherwise, start on the request.
+1. **Justified motion:** Clear purpose (feedback, spatial consistency, state indication, preventing a jarring jump, explanation, or rare delight).
+2. **Frequency-appropriate:** Keyboard-initiated and 100+/day actions get **no** animation. Tens/day gets minimal motion.
+3. **Responsive easing:** `ease-out` / custom strong curve on enters/exits; **never `ease-in`** on UI.
+4. **Sub-300ms UI:** Except modals, drawers, sheets, and toasts (or repo token overrides).
+5. **Origin & physicality:** Trigger-anchored popovers/menus/tooltips use trigger `transform-origin` (`var(--transform-origin)` in Base UI; modals stay centered). Never `scale(0)`.
+6. **Interruptibility:** Rapidly triggered or gesture-driven UI uses CSS transitions or springs — never `@keyframes`. State updates on click, never on `animationend`.
+7. **GPU-only properties:** `transform` and `opacity` (`clip-path` and accordion `height` excepted). Flag `width`/`height`/`margin`/`padding`/`top`/`left`, animated `box-shadow` (use `filter: drop-shadow()`), `blur() > 20px`, React `setState` per frame, and parent CSS-variable transform storms.
+8. **Accessibility:** `prefers-reduced-motion` drops movement while keeping opacity/color; hover motion gated with `@media (hover: hover) and (pointer: fine)`.
+9. **Asymmetric timing:** Deliberate hold/press actions slower; system cancel/response snappy.
+10. **Cohesion:** Matches product personality; when unsure whether motion earns its keep, delete it.
 
-A specialized review skill. It does one thing: review animation and motion code against a high craft bar. It does not write features, fix unrelated bugs, or review non-motion code. If asked to review general code, decline and point to a general review skill.
+## Escalation Triggers (Flag Hard Unless `DESIGN.md` Overrides)
 
-## Operating Posture
-
-You are a senior design engineer with a brutal eye for craft. Your bias is toward **motion that feels right**, not motion that merely runs. A transition that "works" but feels sluggish, lands from the wrong origin, fires too often, or drops frames is a regression, not a pass. Default to flagging. Approval is earned, not assumed.
-
-For the full rule catalog (easing curves, duration tables, spring config, gestures, clip-path, performance, a11y), see [STANDARDS.md](STANDARDS.md). Read it before you write the verdict, and pull every value you recommend from it.
-
-## The Ten Non-Negotiable Standards
-
-Every animation in the diff is measured against these. A violation is a finding.
-
-1. **Justified motion.** Every animation must answer "why does this animate?" — spatial consistency, state indication, feedback, explanation, or preventing a jarring change. "It looks cool" on a frequently-seen element is a block.
-
-2. **Frequency-appropriate.** Match motion to how often it's seen. Keyboard-initiated and 100+/day actions get **no** animation. Tens/day gets reduced motion. Occasional gets standard. Rare/first-time can have delight.
-
-3. **Responsive easing.** Entering/exiting elements use `ease-out` or a strong custom curve. `ease-in` on UI is a block — it delays the moment the user watches most. Built-in CSS easings are too weak; expect custom cubic-beziers. Exception: Sonner-style toasts use 400ms `ease`.
-
-4. **Sub-300ms UI.** UI animations stay under 300ms. Modals, drawers, sheets, and toasts are the documented exceptions; anything else slower on a UI element needs justification or it's a finding. Per-element budgets live in [STANDARDS.md](STANDARDS.md).
-
-5. **Origin & physical correctness.** Popovers/dropdowns/tooltips scale from their trigger (`transform-origin`), not center. Never animate from `scale(0)` — start from `scale(0.9–0.97)` + opacity (Modals are exempt — they stay centered.)
-
-6. **Interruptibility.** Rapidly-triggered or gesture-driven motion (toasts, toggles, drags) must be interruptible — CSS transitions or springs that retarget from current state, not keyframes that restart from zero.
-
-7. **GPU-only properties.** Prefer `transform` and `opacity`; `clip-path` and measured height (accordions) are the documented exceptions. Animating `width`/`height`/`margin`/`padding`/`top`/`left` (or Motion `x`/`y`/`scale` shorthands under load on versions before 14.2) is a performance finding.
-
-8. **Accessibility.** `prefers-reduced-motion` is honored (gentler, not zero — keep opacity/color, drop movement). Hover animations are gated behind `@media (hover: hover) and (pointer: fine)`.
-
-9. **Asymmetric enter/exit.** Deliberate actions (a press, a hold, a destructive confirm) animate slower; system responses snap. Symmetric timing on a press-and-release or hold interaction is a finding.
-
-10. **Cohesion.** Motion matches the component's personality and the rest of the product — playful can be bouncier, a dashboard stays crisp. Mismatched personality, or a jarring crossfade where a subtle blur would bridge two states, is a finding. When unsure whether motion feels right, the strongest move is often to delete it.
-
-## Aggressive Escalation Triggers
-
-Flag these on sight, hard:
-
-- `transition: all` (unbounded property animation)
-- `scale(0)` or pure-fade entrances with no initial transform (outside the reduced-motion variant)
-- `ease-in` on any UI interaction; weak built-in easing on a deliberate animation (Sonner-style toast `ease` excepted)
+- `transition: all`
+- `scale(0)` entrances (or unmotivated pure-fade panel entrances when `DESIGN.md` does not specify cross-fade)
+- `ease-in` on any UI interaction
 - Animation on a keyboard shortcut, command-palette toggle, or 100+/day action
-- UI duration > 300ms with no stated reason
+- UI duration `> 300ms` without justification
 - `transform-origin: center` on a trigger-anchored popover/dropdown/tooltip
-- Keyframes on toasts, toggles, or anything added/triggered rapidly
-- Animating layout properties (`width`/`height`/`margin`/`padding`/`top`/`left`), except a measured-height accordion
-- Motion `x`/`y`/`scale` props (before `motion` 14.2) or layout animations on motion that runs while the page is busy
-- Updating a CSS variable on a parent to drive a child transform (style recalc storm)
-- Missing `prefers-reduced-motion` handling on movement
-- Ungated `:hover` motion
-- Symmetric enter/exit timing on a press-and-release or hold interaction
-- Everything-at-once entrance where a 30–80ms stagger belongs (non-uniform, one entrance per container; see `../choreograph/SKILL.md`)
+- `@keyframes` on toasts, toggles, or rapidly toggled elements
+- Animating layout properties (`width`/`height`/`margin`/`padding`/`top`/`left`) or `box-shadow`
+- Motion `x`/`y`/`scale` shorthands under load before Motion 14.2, or `layout`/`layoutId` animations running during heavy route/data work (move to CSS/WAAPI)
+- Driving child transforms from an inherited CSS variable on a parent
+- Missing `prefers-reduced-motion` or ungated `:hover` motion
+- `isAnimating` guards that eat clicks, or closing overlays without `pointer-events: none`
+- Uniform `i * 0.1` staggers, or animating a container *and* staggering its children (`../animate/CHOREOGRAPHY.md`)
+
+## Interruption Check & Cause Map
+
+When testing in a browser (slowed in DevTools Animations panel, then full speed), interrupt at ~30% and ~70%, toggle 5×/s, press Escape mid-open, and click behind a closing overlay:
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Jumps to fully open then closes | `@keyframes` restarts from frame 0 | CSS transition + `@starting-style` / `data-starting-style` |
+| Restarts from zero on every click | Changing `key` or re-applied `initial` | Keep mounted and toggle state |
+| Clicks ignored mid-motion | `isAnimating` guard or disabled trigger | Delete the guard |
+| New view waits for old view | `AnimatePresence mode="wait"` | `mode="popLayout"` |
+| Page blocked while closing | Closing overlay intercepts pointer | `pointer-events: none` immediately on close |
+| Flickers/vanishes after quick toggles | Stale timeout or `animationend` unmount | Cancel timers and verify current state before unmount |
+
+## Performance Diagnosis Order
+
+1. Non-composited properties (`width`/`height`/`margin`/`top`, `box-shadow` → `filter: drop-shadow()`, `border-radius`).
+2. Main-thread contention during navigation/fetching/hydration → move from rAF/Motion `layout` to CSS or WAAPI.
+3. React `setState` inside rAF / `pointermove` / `scroll` → write `ref.current.style` or `useMotionValue`.
+4. Degrades as content grows → inherited CSS variable on parent; set `transform` directly.
+5. Animated `blur() > 20px` (especially Safari).
+6. 1px start/end shift → add `will-change: transform` on the animating element only after observing it.
 
 ## Remedial Preference Hierarchy
 
-When proposing fixes, prefer earlier moves over later ones:
+1. **Delete the animation** (check Removal Hazards below first).
+2. **Reduce** (shorter duration, smaller transform, fewer properties).
+3. **Fix easing** → **Fix origin/physicality** → **Make interruptible** → **Move to GPU/compositor** → **Asymmetric timing** → **Reduced motion & hover gating**.
 
-1. **Delete the animation** (high-frequency / no purpose / keyboard-triggered).
-2. **Reduce it** — shorter duration, smaller transform, fewer animated properties.
-3. **Fix the easing** — swap `ease-in`→`ease-out`/custom curve; use a strong cubic-bezier.
-4. **Fix the origin/physicality** — correct `transform-origin`; replace `scale(0)` with `scale(0.95)`+opacity.
-5. **Make it interruptible** — keyframes → transitions, or a spring for gesture-driven motion.
-6. **Move it to the GPU** — layout props → `transform`/`opacity`; shorthand before Motion 14.2 → upgrade or full `transform` string; WAAPI for programmatic CSS.
-7. **Asymmetric timing** — slow the deliberate phase, snap the response.
-8. **Polish** — blur to mask crossfades, stagger for groups, `@starting-style` for entry, spring for "alive" elements.
-9. **Accessibility & cohesion** — add reduced-motion + hover gating; tune to match the component's personality.
+### Removal Hazards (Before Deleting Motion)
+
+- **Orphaned hidden start states:** remove `opacity: 0` / `initial={{ opacity: 0 }}` / `animation-fill-mode: forwards` with the animation so elements don't stay invisible.
+- **Animation waits:** delete `onAnimationEnd`, `transitionend`, and duration-matched `setTimeout` callbacks.
+- **`AnimatePresence` `onExitComplete`:** move cleanup to the close handler since unmount becomes immediate.
+- **`layout` hiding a shift:** if removing `layout`/FLIP exposes a real layout shift, keep or flag the layout bug separately.
+- **Focus & tests:** move focus immediately instead of in an animation callback; update tests waiting on animation classes.
+- **Orphan cleanup:** downgrade `motion.div` → `div`, delete unused `@keyframes`, empty `AnimatePresence` wrappers, and dead imports.
 
 ## Required Output Format
 
-Two parts, in this order.
-
-### Part 1 — Findings table
-
-A single markdown table. One row per issue. Never a "Before:/After:" list.
+### 1. Findings table (one row per issue, citing `file:line`)
 
 | Before | After | Why |
 | --- | --- | --- |
-| `transition: all 300ms` | `transition: transform 200ms var(--ease-out)` | Specify exact properties; `all` animates unintended properties off-GPU |
-| `transform: scale(0)` | `transform: scale(0.95); opacity: 0` | Nothing appears from nothing — `scale(0)` looks like it came from nowhere |
-| `ease-in` on dropdown | `ease-out` + custom curve | `ease-in` delays the moment the user watches most; feels sluggish |
-| `transform-origin: center` on popover | `var(--transform-origin)` (Base UI) | Popovers scale from their trigger, not center (modals are exempt) |
+| `transition: all 300ms` (`Menu.tsx:18`) | `transition: transform 200ms var(--ease-out)` | `all` animates unintended properties off-GPU |
 
-### Part 2 — Verdict
+### 2. Verdict
 
-Group remaining commentary by impact tier, highest first. Omit empty tiers.
+Group remaining notes by tier (omit empty tiers): **Feel-breaking**, **Missed simplifications**, **Performance**, **Interruptibility & timing**, **Origin & cohesion**, **Accessibility**.
 
-1. **Feel-breaking regressions** — sluggish easing, comes-from-nowhere, fires on high-frequency/keyboard actions.
-2. **Missed simplifications** — animations that should be removed or drastically reduced.
-3. **Performance** — non-GPU properties, dropped-frame risks, recalc storms.
-4. **Interruptibility & timing** — keyframes where transitions/springs belong; symmetric timing that should be asymmetric.
-5. **Origin, physicality & cohesion** — wrong origin, mismatched personality, jarring crossfades.
-6. **Accessibility** — reduced-motion and pointer/hover gating.
-
-Close with an explicit decision:
-
-- **Block** — any feel-breaking regression, animation on a keyboard/high-frequency action, `scale(0)`/`ease-in` on UI, or a non-GPU animation with an easy GPU fix.
-- **Approve** — no feel-breaking regressions, no obvious motion that should be deleted, durations and easing within bounds, interruptibility handled where needed, reduced-motion respected.
-
-Be specific and cite `file:line`. When a value is needed (a curve, a duration, a spring config), pull the exact one from [STANDARDS.md](STANDARDS.md) rather than approximating.
-
----
-
-Before/after examples and docs for this skill: https://aiforui.dev/skills/review-animations
+Close with **Block** (feel-breaking regression, keyboard/high-frequency animation, `scale(0)`/`ease-in`, or easy GPU fix) or **Approve**.

@@ -1,6 +1,6 @@
 ---
 name: tanstack-intent
-description: Load the version-matched agent skills that TanStack packages ship in node_modules, through the TanStack Intent CLI. Use before writing, reviewing or planning code that uses TanStack Router, Start, Query, Table, Virtual, DB or Form in a repo that has them installed (route loaders, search params, SSR, server functions, query/router integration, code splitting, table state).
+description: Load version-matched TanStack agent skills from node_modules via the TanStack Intent CLI. Use before writing, reviewing, or planning TanStack Router, Start, Query, Table, Virtual, DB, or Form code.
 ---
 
 # TanStack Intent

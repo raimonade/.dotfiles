@@ -1,6 +1,6 @@
 ---
 name: meaningful-contribution
-description: "Proof gate for behavior changes. Use before declaring a bug fix, feature, or migration done or PR-ready. Requires a task-owned stopwatch and laboratory, observed behavior, durable automated proof, counterfactual failure when practical, edge-case accounting, honest types and names, and an evidence report. Skip read-only work, behavior-preserving refactors, type-only edits, and docs or config edits."
+description: "Proof gate for behavior changes: observe it running, leave a test that fails without the change, check edges, and report exact evidence. Use before calling a bug fix, feature, or migration done or PR-ready. Skip read-only, docs, config, and type-only edits."
 ---
 
 # Meaningful Contribution
@@ -9,14 +9,7 @@ A code change is complete when evidence supports its behavioral claim and its ab
 
 Apply this gate proportionately to task-owned changes. Repository instructions define the required checks and override this generic floor.
 
-## Feedback loop
-
-Before implementation, identify:
-
-- **Stopwatch:** the observable evaluator that distinguishes improvement from regression: a focused test, benchmark, trace, screenshot comparison, contract fixture, query plan, or other real boundary signal.
-- **Laboratory:** the cheap, repeatable loop the agent can run without asking the user to inspect each attempt.
-
-Prefer an existing evaluator. When none can support the claim, add the smallest task-owned instrument that can. Comparative claims need a baseline. Test one hypothesis or coherent change at a time so the signal remains attributable; keep the change only when the stopwatch improves without breaking inherited behavior.
+Before editing, identify one observable evaluator (focused test, benchmark, trace, screenshot, contract fixture, or query plan) and a cheap repeatable loop you can run unattended. Prefer an existing evaluator; comparative claims need a baseline.
 
 ## Proof gate
 
@@ -31,6 +24,5 @@ Prefer an existing evaluator. When none can support the claim, add the smallest 
 ## Guardrails
 
 - Preserve unrelated dirty files and user changes. Never revert them to manufacture a counterfactual.
-- Keep tests semantically strict. Fix code rather than weakening, deleting, or skipping a valid test.
 - Match proof cost to change risk. Trivial docs, formatting, or declarative config changes need an appropriate validation, not a synthetic unit test.
 - If the behavior cannot be proven within the available environment, report the blocker plainly; do not relabel confidence as evidence.

@@ -57,8 +57,8 @@ Customer material never enters a repo, private ones included, because they get c
 - Many skills aren't in your skill list. When a rule or another skill names one, read `~/.agents/skills/<name>/SKILL.md`.
 - Before UI or design work, read the Design work section of `~/.agents/CONDUCT.md`. It says which skill covers what.
 - Look up fast-moving library APIs in Context7 through Executor (`~/.agents/EXECUTOR.md`) rather than from memory.
-- Offer `plannotator annotate <path>` for a plan with real choices in it and `plannotator review --git` for a substantial diff.
-- When a PR merges or the goal changes, suggest a fresh session and write a handoff: goal, state, branch, next step, proof.
+- Offer `plannotator annotate <path>` for a plan with real choices in it and `plannotator review --git` for a substantial diff; closing a session is not approval.
+- When a PR merges or the goal changes, suggest a fresh session and write a dated handoff: goal, state, branch, next step, proof; on pickup, re-check live branch and PR state rather than trusting the handoff.
 
 ## Shell gotchas
 

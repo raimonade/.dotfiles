@@ -10,7 +10,7 @@ macOS and Arch/CachyOS dev env via GNU Stow. Ghostty + Rex + Fish + Zed + Git wo
 ├── home/.agents/       # Shared agent policy and canonical skills
 │   └── skills/         # Skills discovered by Pi, Claude, Cursor, and Antigravity/Gemini
 ├── home/.claude/       # Stowed to ~/.claude/
-│   ├── agents/         # Subagents: browser-verify, impeccable-*
+│   ├── agents/         # Subagents: browser-verify
 │   ├── commands/       # Harness-specific slash commands
 │   └── skills/         # Thin compatibility links to shared skills
 ├── home/.cursor/       # Folded into existing ~/.cursor/ by Stow

@@ -31,11 +31,9 @@ In Pi, the 19 declared `tracedecay_*` tools called from a linked worktree run
 against the main checkout's index automatically (`tracedecay-tool-diet.ts`); the
 answer starts with `index: main checkout` and paths are mapped onto the worktree.
 It reflects `main`, not your branch: confirm code your branch changed with `read`.
-Claude Code does the same: `claude-tracedecay-routing` points the generated plugin's
-MCP server and hooks at `~/.local/bin/tracedecay-main-checkout`, which runs
-TraceDecay from the main checkout and maps paths both ways; a Claude SessionStart
-hook reapplies it after `tracedecay upgrade` regenerates the plugin (so the first
-session after an upgrade is unrouted). From a shell, run the CLI from the main checkout:
+Claude Code routes linked worktrees through `~/.local/bin/tracedecay-main-checkout`
+automatically. From a shell (including Antigravity/Gemini), run the CLI from the
+main checkout:
 `cd "$(git worktree list --porcelain | sed -n '1s/^worktree //p')" && tracedecay tool <name> --args '<json>'`.
 `project_selector` does not reroute to another checkout.
 An unenrolled repo answers `project_not_enrolled` — tell the user rather than
@@ -52,9 +50,10 @@ enrolling unasked. When a result's freshness line is not `fresh`, say so.
 - **Claude Code:** plugin `tracedecay@tracedecay`; tools are namespaced
   (`mcp__plugin_tracedecay_graph__tracedecay_context`) and often deferred — load
   schemas with `ToolSearch` first.
-- **Shell:** `tracedecay tool <name> --args '<json>'` (`--args -` for a
-  heredoc). `tracedecay tool` lists tools; `tracedecay tool <name> --help` shows
-  parameters.
+- **Antigravity / Gemini & Shell:** `tracedecay tool <name> --args '<json>'`
+  (`--args -` for a heredoc), run from the main checkout when in a linked
+  worktree. `tracedecay tool` lists tools; `tracedecay tool <name> --help`
+  shows parameters.
 
 If an MCP call fails while `daemon status` is green, retry once via the CLI form,
 then fall back to normal tools.

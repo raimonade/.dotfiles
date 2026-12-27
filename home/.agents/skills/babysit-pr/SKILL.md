@@ -55,10 +55,8 @@ It prints one line per real event. It exits 0 when the `--until` condition is
 met or the PR merges, 1 when it needs you (a required check failed, conflicts,
 unresolved threads, PR closed), and 2 on bad input.
 
-- `ready` (default): required checks green, Greptile or Macroscope reviewed the
-  head, and no unresolved threads. Use this to babysit.
-- `green`: required checks only. Use it when the repo has no Greptile or
-  Macroscope.
+- `green`: required checks only. Prefer this when the repo has no Greptile or Macroscope.
+- `ready`: required checks green, Greptile or Macroscope reviewed the head, and no unresolved threads.
 - `any-change`: exit on the first event.
 
 In Claude Code, run it with the Monitor tool (`timeout_ms: 3600000`), so each
@@ -94,10 +92,9 @@ CodeRabbit is advisory. Treat its findings like any other finding, but never
 wait for it and never hold a merge for it.
 
 If a review bot leaves feedback you believe is not worth addressing, reply with
-a written reason and resolve the comment. Use the `leaving-pr-comments` skill
-for every comment posted on the user's behalf.
-
-Screenshots and videos help as well, when you have a way to upload them.
+a concise, direct written reason (lead with the conclusion, cite code/checks, no
+AI attribution), verify GitHub returned the comment URL, and resolve the thread
+only after the reply succeeds.
 
 Keep the PR at the size the user's goal needs. Review loops tend to grow a
 PR one cheap-looking fix at a time. Fix real bugs in the intended case.
@@ -108,17 +105,15 @@ narrows code.
 
 ## Base branch and merging
 
-Keep an eye on changes to `main` and rebase when needed. `pr-wait` reports when
-new base commits touch this PR's files, and when the PR becomes BEHIND or DIRTY.
-`watch_pull_request` reports conflicts only, so check for BEHIND yourself
-before you call the PR ready.
+Follow the repository's base-branch and merge policy:
+
+- **Repos with a merge queue:** a green ready run stays valid when `main` moves (the queue verifies the merge result). Rebase or merge `main` only when GitHub reports a conflict (`DIRTY`) or the repo's instructions say otherwise.
+- **Repos without a merge queue:** check for `BEHIND` yourself (`watch_pull_request` reports conflicts only). Before merging, run `git fetch` and rebase if the PR is `DIRTY`, or if new base commits touch this PR's files, then wait for green again.
+
 If an overlapping PR makes this one obsolete, stop monitoring, report it to the
 user, and ask before closing the PR unless closure was explicitly authorized.
 
 If nothing has changed, stay quiet rather than posting filler comments. Stop
 when `pr-wait` exits 0, or in T3 Code when the merge gate passes on the latest
-head. Merge only when the user explicitly requested it;
-otherwise report that the PR is ready. Right before a merge, run `git fetch` and
-check the PR again. Never merge when it is BEHIND or DIRTY, or when base commits
-that landed after the last green run touch this PR's files. Rebase, push, and
-wait for green again.
+head. Merge only when the user explicitly requested it; otherwise report that
+the PR is ready.

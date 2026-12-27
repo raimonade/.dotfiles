@@ -9,7 +9,7 @@ Inspect the repo first for error handling, schema parsing, DI, testing, observab
 Every known failure mode (domain, parsing, authorization, integration, I/O, persistence, config, workflow) belongs in the return type as a custom tagged error, even when the immediate caller cannot recover. Translate to HTTP/CLI/retry/dead-letter outcomes at the outermost boundary.
 
 Preferred order:
-1. **Effect** (`Effect.Effect<A, E, R>` and `Schema.TaggedErrorClass` / `Data.TaggedError`) — primary default.
+1. **Effect** (`Effect.Effect<A, E, R>`, `Schema.TaggedError`, and `effect/Result` for pure sync parsing) — primary default. Follow the repo's Effect version and HTTP error boundary policy (e.g. `HttpTaggedError` when present).
 2. A small local tagged union when Effect is not in the repo:
    ```ts
    type Result<T, E extends Error> =
@@ -21,26 +21,11 @@ Promise rejection is equivalent to throwing. Catch unclassified third-party reje
 
 ## Defects may throw or panic
 
-Throw or die only for unrecoverable defects (violated internal invariants, impossible branches, temporary `notYetImplemented`, catastrophic runtime failure). Known startup/config failures are typed error values handled safely by the composition root.
-
-Use shared defect helpers (`casesHandled(x: never): never`, `shouldNeverHappen(msg?: string): never`, `notYetImplemented(msg?: string): never`) instead of one-off `absurd`/`assertNever` helpers.
+Throw or die only for unrecoverable defects (violated internal invariants, impossible branches, catastrophic runtime failure). Known startup/config failures are typed error values handled safely by the composition root. Use the repo's shared exhaustive-switch/defect helper if it defines one rather than inventing one-off `absurd`/`assertNever` helpers.
 
 ## Custom tagged errors
 
-Extend `Schema.TaggedErrorClass` (in Effect) or `Error` with a stable `_tag = "..." as const`, useful message, structured safe context/telemetry fields, and optional `cause: unknown`. Keep error unions precise at module boundaries (`UserNotFound | UserStoreUnavailable`); avoid broad `AppError` unions except at entrypoints/rendering.
-
-```ts
-export class UserStoreUnavailable extends Error {
-  readonly _tag = "UserStoreUnavailable" as const;
-  constructor(
-    readonly operation: "findActiveByEmail",
-    readonly provider: "postgres",
-    readonly cause: unknown,
-  ) {
-    super(`User store unavailable during ${operation}`);
-  }
-}
-```
+Use `Schema.TaggedError` (in Effect) or the repo's tagged-error base class with a stable `_tag`, safe structured context/telemetry fields, and optional `cause: unknown`. Keep error unions precise at module boundaries (`UserNotFound | UserStoreUnavailable`); avoid broad `AppError` unions except at entrypoints/rendering.
 
 ## Sensitive data & telemetry
 

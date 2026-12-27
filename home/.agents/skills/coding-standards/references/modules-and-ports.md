@@ -44,8 +44,6 @@ Before creating a new Adapter or Service:
 2. Extend an existing Adapter if the method fits its cohesive capability and reason to change.
 3. Create a new Adapter only when reuse/extension creates bad coupling.
 
-Skip ADRs for routine feature modules; write an ADR for lasting architectural boundaries, shared patterns, provider strategies, or deliberate standard exceptions.
-
 ## Persistence
 
 Avoid repository-per-table by default. Treat raw DB rows and ORM models as infrastructure projections; parse them into domain types inside persistence Adapters.
