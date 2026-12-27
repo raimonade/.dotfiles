@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-T3_BIN="${HOME}/.t3/bin/t3"
-ORCH_ROOT="${HOME}/.t3/userdata/pstack/orch"
-VAULT_ROOT="${HOME}/personal-os"
-REPO_SPOTWISE="${HOME}/Documents/Repos/spotwise-ui"
+T3_BIN="${T3_BIN:-${HOME}/.t3/bin/t3}"
+ORCH_ROOT="${ORCH_ROOT:-${HOME}/.t3/userdata/pstack/orch}"
+VAULT_ROOT="${VAULT_ROOT:-${HOME}/personal-os}"
+REPO_SPOTWISE="${REPO_SPOTWISE:-${HOME}/Documents/Repos/spotwise-ui}"
 
 now_iso="$(date -Iseconds)"
 load_avg="$(awk '{print $1, $2, $3}' /proc/loadavg 2>/dev/null || echo 'unknown')"
@@ -100,6 +100,72 @@ fi
 if [[ "${found_desk}" -eq 0 ]]; then
   echo "  (no desk.md files under ${ORCH_ROOT})"
 fi
+
+echo ""
+echo "--- Friction (last 7 days) ---"
+ORCH_ROOT="${ORCH_ROOT}" FRICTION_WINDOW_DAYS="${FRICTION_WINDOW_DAYS:-7}" node -e '
+  const fs = require("fs");
+  const path = require("path");
+  const orchRoot = process.env.ORCH_ROOT || "";
+  const windowDays = Number(process.env.FRICTION_WINDOW_DAYS || "7");
+  const cutoffMs = Date.now() - windowDays * 24 * 60 * 60 * 1000;
+  if (!orchRoot || !fs.existsSync(orchRoot)) {
+    console.log("  0 logged");
+    process.exit(0);
+  }
+  const rows = [];
+  let repoEntries = [];
+  try {
+    repoEntries = fs.readdirSync(orchRoot, { withFileTypes: true });
+  } catch {
+    console.log("  0 logged");
+    process.exit(0);
+  }
+  for (const dirent of repoEntries) {
+    if (!dirent.isDirectory()) continue;
+    const filePath = path.join(orchRoot, dirent.name, "friction.tsv");
+    if (!fs.existsSync(filePath)) continue;
+    const lines = fs.readFileSync(filePath, "utf8").split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line || (i === 0 && line.startsWith("ts\t"))) continue;
+      const parts = line.split("\t");
+      if (parts.length < 5) continue;
+      const [ts, program, category, what, cost] = parts;
+      const parsedMs = Date.parse(ts);
+      if (!Number.isFinite(parsedMs) || parsedMs < cutoffMs) continue;
+      rows.push({ repo: dirent.name, ts, parsedMs, program, category, what, cost });
+    }
+  }
+  if (rows.length === 0) {
+    console.log("  0 logged");
+    process.exit(0);
+  }
+  const clusters = new Map();
+  const repos = new Set();
+  for (const row of rows) {
+    repos.add(row.repo);
+    const key = `${row.repo}/${row.category}`;
+    const existing = clusters.get(key) ?? { key, count: 0, latest: row };
+    existing.count += 1;
+    if (row.parsedMs >= existing.latest.parsedMs) existing.latest = row;
+    clusters.set(key, existing);
+  }
+  const sorted = [...clusters.values()].sort(
+    (a, b) => b.count - a.count || b.latest.parsedMs - a.latest.parsedMs,
+  );
+  const repeats = sorted.filter((c) => c.count >= 2).length;
+  console.log(
+    `  ${rows.length} logged across ${repos.size} repo(s) | ${repeats} repeating cluster(s)`,
+  );
+  for (const cluster of sorted.slice(0, 6)) {
+    const tag = cluster.count >= 2 ? `REPEAT x${cluster.count}` : "1x";
+    const summary = cluster.latest.what.length > 100
+      ? `${cluster.latest.what.slice(0, 97)}...`
+      : cluster.latest.what;
+    console.log(`  [${tag}] ${cluster.key}: ${summary} (${cluster.latest.cost})`);
+  }
+' || echo "  (unavailable)"
 
 echo ""
 echo "--- Personal OS Vault ---"

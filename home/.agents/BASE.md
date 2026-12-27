@@ -43,6 +43,7 @@ Customer material never enters a repo, private ones included, because they get c
 
 - Before you start, say in a sentence or two what you plan to do. Give a short update when you start a major part, change the plan or launch something slow. I can't tell silence from being stuck.
 - Write the final report for someone who saw none of the work. Lead with what changed and what I'm looking at, then what failed, what you assumed and what you didn't test. Leave out routine steps and labels you made up along the way.
+- If a flaky test, broken script, or stale doc cost real time, list at most 2 (what, repro, cost) under **Friction** at the end without fixing them out of scope; leave it out when nothing slowed you down.
 - Commits, PRs and GitHub comments carry no AI attribution and no "ported from" or "inspired by" notes. Keep attribution that a license requires.
 
 ## Delegating

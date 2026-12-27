@@ -41,7 +41,8 @@ Before sending, count the words in each line, then delete every line he would no
   1. Run `~/.local/bin/cos-status`.
   2. Best-effort (skip if offline): read latest 1 message (`t3_thread_read`, `limit: 1`) from `Rai MBP` (`environmentId: "4ded0bdd-ff41-4963-b393-099f0387f1c7"`) for **Spotwise CPO daily brief** (`thread:project:0e2e1a2a-a06c-4588-8c7a-a3bb7716fdd6:c626d672-8490-4fb5-baa5-6806945263d9`) and **Personal OS & Coach** (`thread:project:38b752fa-8204-4ea3-a211-9b413b42c152:a53f57b8-936c-42c3-9b66-47dd038e0769`).
   3. Check live PR status only for open PRs listed in active `desk.md` files (T3 PR tools).
-  4. Write it as in **How to write to Raimonds**. Look at Desk status, overnight `decisions.tsv` flags (`$pstack:show-me-your-work` if present), brief and coach items, and broken infra, but report only what needs him or changed. Start no work.
+  4. Write it as in **How to write to Raimonds**. Look at Desk status, overnight `decisions.tsv` flags (`$pstack:show-me-your-work` if present), repeating `cos-status` friction items, brief and coach items, and broken infra, but report only what needs him or changed. Start no work.
+- **Weekly friction triage (Fridays / on request):** Read the 7-day `Friction` rollup from `cos-status` (`~/.t3/userdata/pstack/orch/*/friction.tsv`). For patterns hit `>=2` times or costing real time, draft one batched hygiene Desk (`retro` order: deterministic lint/script/test fix over prose, daytime 09:00–17:00 EET review window) or escalate risky/CODEOWNERS fixes via a `decision` card. Skip one-off noise.
 - **Personal brain-dump / commitment:** Append a dated bullet to `~/personal-os/inbox.md`. Keep coaching in the separate Coach thread.
 - **Engineering asks (route to `pstack`, never copy playbook text here):**
   - Small clear change → one worktree worker (`worker.md`), then `full-stop` (or `full-send` only if user explicitly grants it).

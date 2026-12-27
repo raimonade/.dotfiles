@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Append one capped friction entry to ~/.t3/userdata/pstack/orch/<repo>/friction.tsv.
+# Local-only ledger (never committed, never files GitHub/Linear issues).
+#
+# Usage:
+#   log-friction <repo> <program> <category> <what_and_repro> <cost>
+#
+# Categories:
+#   flaky-test | broken-script | stale-doc | env-setup | ci-flake | tool-gap | other
+
+usage() {
+  cat >&2 <<'EOF'
+Usage: log-friction <repo> <program> <category> <what_and_repro> <cost>
+Categories: flaky-test | broken-script | stale-doc | env-setup | ci-flake | tool-gap | other
+EOF
+  exit 2
+}
+
+if [[ "$#" -ne 5 ]]; then
+  usage
+fi
+
+repo="$1"
+program="$2"
+category="$3"
+what_and_repro="$4"
+cost="$5"
+
+if [[ ! "${repo}" =~ ^[A-Za-z0-9._-]+$ ]] || [[ "${repo}" == "." ]] || [[ "${repo}" == ".." ]]; then
+  echo "log-friction: invalid repo name '${repo}'" >&2
+  exit 2
+fi
+
+case "${category}" in
+  flaky-test|broken-script|stale-doc|env-setup|ci-flake|tool-gap|other) ;;
+  *)
+    echo "log-friction: invalid category '${category}'" >&2
+    usage
+    ;;
+esac
+
+sanitize_cell() {
+  local raw="$1"
+  # Collapse tabs/newlines into single spaces and trim outer whitespace.
+  local cleaned
+  cleaned="$(printf '%s' "${raw}" | tr '\t\r\n' '   ' | sed -E 's/  +/ /g; s/^ //; s/ $//')"
+  # Guard spreadsheet/TSV formula prefixes (same rule as show-me-your-work/log.sh).
+  case "${cleaned}" in
+    =*|+*|-*|@*) cleaned="'${cleaned}" ;;
+  esac
+  printf '%s' "${cleaned}"
+}
+
+program_cell="$(sanitize_cell "${program}")"
+what_cell="$(sanitize_cell "${what_and_repro}")"
+cost_cell="$(sanitize_cell "${cost}")"
+
+if [[ -z "${program_cell}" || -z "${what_cell}" || -z "${cost_cell}" ]]; then
+  echo "log-friction: program, what_and_repro, and cost must be non-empty" >&2
+  exit 2
+fi
+
+orch_root="${ORCH_ROOT:-${HOME}/.t3/userdata/pstack/orch}"
+target_dir="${orch_root}/${repo}"
+target_file="${target_dir}/friction.tsv"
+mkdir -p "${target_dir}"
+
+if [[ ! -s "${target_file}" ]]; then
+  printf 'ts\tprogram\tcategory\twhat_and_repro\tcost\n' > "${target_file}"
+fi
+
+ts="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+printf '%s\t%s\t%s\t%s\t%s\n' "${ts}" "${program_cell}" "${category}" "${what_cell}" "${cost_cell}" >> "${target_file}"
+printf '%s\n' "${target_file}"
