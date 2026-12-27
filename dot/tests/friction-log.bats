@@ -37,10 +37,10 @@ teardown() {
     [[ "$row1" == *$'\tpr-drain\tflaky-test\tpnpm test failed with retry\t12m + 2 retries' ]]
 
     row2="$(sed -n '3p' "${ORCH_ROOT}/spotwise-ui/friction.tsv")"
-    [[ "$row2" == *$'\tpr-drain\tbroken-script\t'\''=cmd\t'\''+5m' ]]
+    [[ "$row2" == *$'\tpr-drain\tbroken-script\t\'=cmd\t\'+5m' ]]
 
     row3="$(sed -n '4p' "${ORCH_ROOT}/spotwise-ui/friction.tsv")"
-    [[ "$row3" == *$'\tpr-drain\tstale-doc\t'\''@mention\t'\''-3m' ]]
+    [[ "$row3" == *$'\tpr-drain\tstale-doc\t\'@mention\t\'-3m' ]]
 }
 
 @test "log-friction rejects path traversal, unknown categories, and empty cells" {
