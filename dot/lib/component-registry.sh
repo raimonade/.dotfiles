@@ -11,20 +11,21 @@ DOT_COMPONENT_ORDER=(
     homebrew        # macOS package manager
     packages        # packages/bundle (+ bundle.work), packages/bundle.pacman (+ bundle.aur), packages/apt
     stow            # symlink home/ into ~ (plus Claude seeding and Antigravity skill/rule sync)
+    ssh_key         # GitHub SSH key and gh sign-in; before everything that clones private repos
     bun
     rex
     macos_defaults  # home/.config/macos/defaults.conf (Dock, keyboard, Finder, ...)
     vite_plus       # also Node.js runtimes and npm
+    tracedecay      # standalone code intelligence CLI/MCP/LSP (needs Node 26+ from vite_plus)
     pi
-    pi_extensions   # npm deps of home/.pi extensions + pi-claude-code (needs pi)
+    pi_extensions   # npm deps of home/.pi extensions + pi-claude-code (needs pi, ssh_key)
     claude_code
     cua_driver      # GUI automation driver + home/.agents/skills/cua-driver (after stow)
     plannotator     # plan/code review UI and inbox
     remote_skills   # vpx skills update for home/.agents/.skill-lock.json skills (needs vite_plus)
     browse          # agent browser driver for Helium (~/.local/bin/browse; self-updating)
     agent_instructions # verify synced global instruction blocks across Claude, Pi, and Gemini
-    ssh_key         # GitHub SSH key; moves the dotfiles remote to SSH
-    font            # MonoLisa
+    font            # IBM Plex Mono
     fish            # default shell + Fisher plugins
 )
 

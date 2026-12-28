@@ -4,7 +4,5 @@ These are my defaults for every project. A repo's own `AGENTS.md` or `CLAUDE.md`
 
 ## TraceDecay
 
-- In an indexed repo, explore code with the TraceDecay tools before broad searches or an `Explore` agent. Skip them for files you can already name.
-- In a linked worktree the index reflects `main`, so confirm branch changes with `Read`.
-- If its MCP server errors, run `tracedecay tool <name> --args '<json>'`.
-- In T3 Code, use TraceDecay instead of `t3_project_code_query`, which skips `packages/`.
+- In T3 Code, prefer `t3_project_code_query` (backed by the TraceDecay plugin: shared in-memory index, deduplicated across worktrees, includes `packages/`).
+- Outside T3 Code (or for `--source`, `--file-impact`, `--survey`), use the `tracedecay` MCP tools or CLI (`tracedecay . --project-code '<json>'`) before broad searches or an `Explore` agent. Skip them for files you can already name.

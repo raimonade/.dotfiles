@@ -56,7 +56,7 @@ run_hook() {
 }
 
 @test "allows coding MCPs but prompts on email send and destructive MCP verbs" {
-    run run_hook '{"tool_name":"mcp__plugin_tracedecay_graph__search","tool_input":{"query":"foo"}}'
+    run run_hook '{"tool_name":"mcp__tracedecay__tracedecay_project_code","tool_input":{"operation":"search","query":"foo"}}'
     [ "$status" -eq 0 ]
     [[ "$output" == *'"behavior": "allow"'* ]]
 

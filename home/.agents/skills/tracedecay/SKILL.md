@@ -1,59 +1,33 @@
 ---
 name: tracedecay
-description: Local setup for TraceDecay — availability check and how each host (Pi, Claude Code, shell) calls its tools. Load alongside the upstream TraceDecay skills (routing-tracedecay, exploring-code, tracing-functions, …) before the first TraceDecay call; skip while the daemon is down.
+description: Local setup for standalone TraceDecay (CLI, MCP, Pi extension, and T3 Code plugin) for structural code queries without a daemon. Load before calling TraceDecay CLI/MCP tools when `t3_project_code_query` is unavailable or you need source/impact/survey reads.
 ---
 
 # TraceDecay (local setup)
 
-Which tool answers which question lives in the upstream skills: start with
-`routing-tracedecay`, or load the specific one (`exploring-code`,
-`tracing-functions`, `assessing-impact`, `editing-safely`, `reviewing-changes`,
-`fixing-build-and-type-errors`, `project-memory`, `managing-session-context`).
-They ship with the Claude plugin at `~/.claude/plugins/marketplaces/tracedecay/skills`,
-and `tracedecay update` refreshes them. Pi does not load them (they cost context
-and saw no use); route with this skill there.
+Standalone TraceDecay (`v1.0.0-beta.142+`, `~/.local/bin/tracedecay`) reads any Git checkout directly through its local native Node addon—**no daemon, no `tracedecay init`, and no per-worktree disk copies**. Its shared in-memory word index deduplicates unchanged files across worktrees, is never written to disk, and frees memory after 15 idle minutes.
 
-## Availability
-
-Stock install: binary `~/.local/bin/tracedecay`, daemon service (Linux: systemd user
-unit `tracedecay.service`; macOS: LaunchAgent `com.tracedecay.daemon`), data `~/.tracedecay`. Run `tracedecay daemon status` once per session; exit 0
-(`protocol: Ready`) means it is serving. A socket file alone proves nothing. On
-non-zero exit use normal code tools, and do not start, restart, update, or
-reinstall the daemon unless the user asks. Do not retry failed calls in a loop.
-
-A repository is enrolled once with `tracedecay init`. Only main checkouts are
-indexed: linked worktrees (T3, Pi) are not, because one index per worktree costs
-~30 min and several GB and old ones are never reclaimed. Keep
-`sync.watch_linked_worktrees.v1` off. The main checkouts stay current through T3's
-auto-pull (macOS) and the `main-checkout-sync` systemd timer (Linux).
-
-In Pi, the 19 declared `tracedecay_*` tools called from a linked worktree run
-against the main checkout's index automatically (`tracedecay-tool-diet.ts`); the
-answer starts with `index: main checkout` and paths are mapped onto the worktree.
-It reflects `main`, not your branch: confirm code your branch changed with `read`.
-Claude Code routes linked worktrees through `~/.local/bin/tracedecay-main-checkout`
-automatically. From a shell (including Antigravity/Gemini), run the CLI from the
-main checkout:
-`cd "$(git worktree list --porcelain | sed -n '1s/^worktree //p')" && tracedecay tool <name> --args '<json>'`.
-`project_selector` does not reroute to another checkout.
-An unenrolled repo answers `project_not_enrolled` — tell the user rather than
-enrolling unasked. When a result's freshness line is not `fresh`, say so.
+Check availability once if unsure: `tracedecay --list-operations` (exit 0 lists all supported flags and JSON schemas). If `tracedecay` is absent or errors, fall back to `rg` and direct file reads; do not install or reinstall unasked.
 
 ## Transport by host
 
-- **Pi:** native `tracedecay_*` tools from the `tracedecay` extension
-  (`~/.pi/agent/extensions/tracedecay`, a curated subset of the catalog); routes
-  are in the `tracedecay-cli` skill. Catalog tools without a native wrapper go
-  through the `tracedecay` MCP server (`~/.pi/agent/mcp.json`):
-  `mcp({ tool: "<name>", args: {...} })`. From an unenrolled cwd every project
-  call answers `project_not_enrolled`; pass `project_selector` or use the CLI.
-- **Claude Code:** plugin `tracedecay@tracedecay`; tools are namespaced
-  (`mcp__plugin_tracedecay_graph__tracedecay_context`) and often deferred — load
-  schemas with `ToolSearch` first.
-- **Antigravity / Gemini & Shell:** `tracedecay tool <name> --args '<json>'`
-  (`--args -` for a heredoc), run from the main checkout when in a linked
-  worktree. `tracedecay tool` lists tools; `tracedecay tool <name> --help`
-  shows parameters.
+- **T3 Code (`tracedecay/workspace` plugin):** prefer `t3_project_code_query` (pass the thread ID for its registered worktree). It runs the same in-memory engine against your branch's checkout, including `packages/`.
+- **Pi:** native `tracedecay_*` tools from `~/.pi/agent/extensions/tracedecay-standalone.ts`:
+  - `tracedecay_project_code` (`--project-code`): `status`, `search`, `symbols`, `callers`, `dependencies`, `affected`, `tests`
+  - `tracedecay_code_source` (`--source`): exact symbol source body
+  - `tracedecay_source_range` (`--source-range`): bounded line range
+  - `tracedecay_survey` (`--survey`): repository overview / architecture survey
+- **Claude Code:** user MCP server `tracedecay` (`tracedecay . --mcp`, `TRACEDECAY_MCP_ANSWERS=text`) exposing `tracedecay_project_code`, `tracedecay_code_source`, `tracedecay_file_impact`, and `tracedecay_survey`.
+- **Antigravity / Gemini & Shell:** invoke the CLI directly at the checkout root (linked worktrees work directly—no main-checkout rerouting):
+  ```sh
+  tracedecay . --project-code '{"operation":"search","query":"foo"}'
+  tracedecay . --project-code '{"operation":"callers","symbol":{"filePath":"src/a.ts","name":"foo"}}'
+  tracedecay . --project-code '{"operation":"tests","symbol":{"filePath":"src/a.ts","name":"foo"}}'
+  tracedecay . --source '{"symbol":{"filePath":"src/a.ts","name":"foo"}}'
+  tracedecay . --file-impact '{"filePath":"src/a.ts"}'
+  tracedecay . --survey '{}'
+  ```
 
-If an MCP call fails while `daemon status` is green, retry once via the CLI form,
-then fall back to normal tools.
+## Checking evidence
+
+Always inspect `coverage` and `freshness` in the answer. On large repositories, a partial sample can omit callers; reaching tests are static candidates until you run the test itself.
