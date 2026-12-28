@@ -76,14 +76,14 @@ test("registerTracedecayStandalone executes tools against ctx.cwd and propagates
   assert.ok(tool);
   const res = await tool.execute(
     "call-1",
-    { operation: "search", query: "foo" },
+    { operation: "search", text: "foo" },
     undefined,
     undefined,
     { cwd: "/tmp/wt-branch" } as never,
   );
   assert.deepEqual(calls[0], {
     cwd: "/tmp/wt-branch",
-    args: ["--project-code", '{"operation":"search","query":"foo"}'],
+    args: ["--project-code", '{"operation":"search","text":"foo"}'],
   });
   assert.equal(res.content[0]?.type, "text");
   if (res.content[0]?.type === "text") {
