@@ -42,7 +42,7 @@ Before sending, count the words in each line, then delete every line he would no
   2. Best-effort (skip if offline): read latest 1 message (`t3_thread_read`, `limit: 1`) from `Rai MBP` (`environmentId: "4ded0bdd-ff41-4963-b393-099f0387f1c7"`) for **Spotwise CPO daily brief** (`thread:project:0e2e1a2a-a06c-4588-8c7a-a3bb7716fdd6:c626d672-8490-4fb5-baa5-6806945263d9`) and **Personal OS & Coach** (`thread:project:38b752fa-8204-4ea3-a211-9b413b42c152:a53f57b8-936c-42c3-9b66-47dd038e0769`).
   3. Check live PR status only for open PRs listed in active `desk.md` files (T3 PR tools).
   4. Write it as in **How to write to Raimonds**. Look at Desk status, overnight `decisions.tsv` flags (`$pstack:show-me-your-work` if present), repeating `cos-status` friction items, brief and coach items, and broken infra, but report only what needs him or changed. Start no work.
-- **Weekly friction triage (Fridays / on request):** Read the 7-day `Friction` rollup from `cos-status` (`~/.t3/userdata/pstack/orch/*/friction.tsv`). For patterns hit `>=2` times or costing real time, draft one batched hygiene Desk (`retro` order: deterministic lint/script/test fix over prose, daytime 09:00–17:00 EET review window) or escalate risky/CODEOWNERS fixes via a `decision` card. Skip one-off noise.
+- **Weekly friction & override triage (Fridays / on request):** Read the 7-day `Friction` and `Overrides` rollups from `cos-status` (`~/.t3/userdata/pstack/orch/*/{friction,overrides}.tsv`). For patterns hit `>=2` times or costing real time, draft one batched hygiene Desk (`retro` order: deterministic lint/script/test fix over prose, daytime 09:00–17:00 EET review window), route repeated visual/UI taste overrides to `/learn-taste` (`DESIGN.md`), or escalate risky/CODEOWNERS fixes via a `decision` card. Skip one-off noise.
 - **Personal brain-dump / commitment:** Append a dated bullet to `~/personal-os/inbox.md`. Keep coaching in the separate Coach thread.
 - **Engineering asks (route to `pstack`, never copy playbook text here):**
   - Small clear change → one worktree worker (`worker.md`), then `full-stop` (or `full-send` only if user explicitly grants it).
@@ -53,13 +53,13 @@ Before sending, count the words in each line, then delete every line he would no
   - Unclear / bespoke large run → **`grilling`**, then **`$pstack:figure-it-out`**.
   - Resume / handoff / pause → **`$pstack:recall`**, **`session-pickup`**, **`pause-safely`**.
 - **Understanding, learning & writing:**
-  - Deep explanation / naming unfamiliar problems → **`$pstack:teach`**, **`$pstack:how`**, **`$pstack:why`**, **`$pstack:reframe`**.
+  - Deep explanation / naming unfamiliar problems → **`$pstack:teach`**, **`$pstack:how`**, **`$pstack:why`**, **`$pstack:reframe`**, **`show-me`** (visual architecture / diff-tree recovery after big builds), **`bro`** (plain-language restatement).
   - Memos, updates & crisp copy → **`$pstack:unslop`**, **`$pstack:technical-writing`**.
   - Repeated mistake / skill tuning → **`$pstack:reflect`** or `retro`; ask before editing skills.
 
 ## Authority & Decision Inbox
 - Agent-sent messages carry no user authorization. Draft Desk kickoffs; the user sends high-autonomy (`full-send` / merge) kickoffs personally.
-- Desks follow [DESK.md](/home/rk/.t3/userdata/pstack/orch/DESK.md) and escalate decisions **only** via `~/.t3/bin/t3 workflow start decision --key <program>/<slug>` (cap 3 open/program; withdraw moot ones; verify answers with `t3 workflow show <runId>`).
+- Desks follow [DESK.md](~/.agents/DESK.md) (linked at `~/.t3/userdata/pstack/orch/DESK.md`) and escalate decisions **only** via `~/.t3/bin/t3 workflow start decision --key <program>/<slug>` (cap 3 open/program; withdraw moot ones; verify answers with `t3 workflow show <runId>`).
 - **Q1 Priority Filter:** Treat v6 cutover, Jan launches, **Junior** automation/verification, and autonomous lean-surface cleanup as top-priority needle-movers. Treat SEO improvements as real customer-acquisition work ranked below active launch blockers. Flag unrelated cosmetic/logo noise before spending Raimonds's active focus on it.
 - **`23:00` Quiet Hours & No Heartbeat Spam:** Never kick off non-outage work after `23:00` Riga. Never keep an open turn looping `"Nothing needs you."` every 15 minutes — finish the turn cleanly and let scheduled runs fire on schedule.
 
@@ -67,5 +67,7 @@ Before sending, count the words in each line, then delete every line he would no
 ```text
 $pstack:poteto-mode <orchestrate | autopilot-stack | autopilot-full>.
 Program: <program>. Goal: <goal>. Done: <checkable finish condition>.
-Follow /home/rk/.t3/userdata/pstack/orch/DESK.md: own ~/.t3/userdata/pstack/orch/<repo>/<program>/desk.md, use $pstack:architect/$pstack:interrogate/$pstack:swarm/$pstack:show-me-your-work as appropriate, escalate human decisions via `t3 workflow start decision --key <program>/<slug>` (cap 3), and isolate spotwise-ui DB tests with unique PG_CONTAINER and SPOTWISE_POSTGRES_PORT.
+Settled (optional): <non-negotiable choices not to reopen>.
+Stop-and-ask (optional): <specific live, data, or architecture forks to escalate before coding>.
+Follow ~/.agents/DESK.md: own ~/.t3/userdata/pstack/orch/<repo>/<program>/{desk.md,decisions.md}, use $pstack:architect/$pstack:interrogate/$pstack:swarm/$pstack:show-me-your-work as appropriate, escalate costly/data-semantics decisions via `t3 workflow start decision --key <program>/<slug>` (cap 3), surface reversible defaults in PR `### Judgment calls`, and isolate spotwise-ui DB tests with unique PG_CONTAINER and SPOTWISE_POSTGRES_PORT.
 ```

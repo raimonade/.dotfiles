@@ -10,6 +10,7 @@ The always-on subset lives in `home/.agents/BASE.md` (rendered with `home/.agent
 - **Verdicts name the gaps.** A "can we use / build X" answer says what X yields for the core outputs and what each missing input blocks, before any code. A gap found mid-build reaches the user that turn, with its consequence.
 - **Done means observed:** a live check, screenshot or command output the user can read. Anything else is reported as unverified, naming the step not run.
 - **Merging red is a named debt.** Asked to skip a check or merge red: comply, and record which check is red and who owns the fix.
+- **Reversibility splits when you ask.** Costly-to-reverse calls (schema, data/conflict semantics, destructive behavior, information architecture, external contracts) get settled with the user before coding. Cheap taste and default calls (copy, empty/error states, limits, visual polish) ship with your best pick and surface with the main alternative passed over in the final report or PR `### Judgment calls`. After a large autonomous build, offer a `/show-me` shape summary so the user keeps the mental model.
 - Plans end with a short list of unresolved questions, if any.
 
 ## Code changes

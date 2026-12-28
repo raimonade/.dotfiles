@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Append one taste/judgment override entry to ~/.t3/userdata/pstack/orch/<repo>/overrides.tsv.
+# Local-only ledger (never committed, rolled up weekly by cos-status).
+#
+# Usage:
+#   log-override <repo> <program> <source> <summary> <override>
+#
+# Sources:
+#   pr-send-back | decision-override | manual
+
+usage() {
+  cat >&2 <<'EOF'
+Usage: log-override <repo> <program> <source> <summary> <override>
+Sources: pr-send-back | decision-override | manual
+EOF
+  exit 2
+}
+
+if [[ "$#" -ne 5 ]]; then
+  usage
+fi
+
+repo="$1"
+program="$2"
+source_kind="$3"
+summary="$4"
+override_note="$5"
+
+if [[ ! "${repo}" =~ ^[A-Za-z0-9._-]+$ ]] || [[ "${repo}" == "." ]] || [[ "${repo}" == ".." ]]; then
+  echo "log-override: invalid repo name '${repo}'" >&2
+  exit 2
+fi
+
+case "${source_kind}" in
+  pr-send-back|decision-override|manual) ;;
+  *)
+    echo "log-override: invalid source '${source_kind}'" >&2
+    usage
+    ;;
+esac
+
+sanitize_cell() {
+  local raw="$1"
+  local cleaned
+  cleaned="$(printf '%s' "${raw}" | tr '\t\r\n' '   ' | sed -E 's/  +/ /g; s/^ //; s/ $//')"
+  case "${cleaned}" in
+    =*|+*|-*|@*) cleaned="'${cleaned}" ;;
+  esac
+  printf '%s' "${cleaned}"
+}
+
+program_cell="$(sanitize_cell "${program}")"
+summary_cell="$(sanitize_cell "${summary}")"
+override_cell="$(sanitize_cell "${override_note}")"
+
+if [[ -z "${program_cell}" || -z "${summary_cell}" || -z "${override_cell}" ]]; then
+  echo "log-override: program, summary, and override must be non-empty" >&2
+  exit 2
+fi
+
+orch_root="${ORCH_ROOT:-${HOME}/.t3/userdata/pstack/orch}"
+target_dir="${orch_root}/${repo}"
+target_file="${target_dir}/overrides.tsv"
+mkdir -p "${target_dir}"
+
+if [[ ! -s "${target_file}" ]]; then
+  printf 'ts\tprogram\tsource\tsummary\toverride\n' > "${target_file}"
+fi
+
+ts="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+printf '%s\t%s\t%s\t%s\t%s\n' "${ts}" "${program_cell}" "${source_kind}" "${summary_cell}" "${override_cell}" >> "${target_file}"
+printf '%s\n' "${target_file}"

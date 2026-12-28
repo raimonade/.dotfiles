@@ -46,9 +46,12 @@ Write the description the way you would explain the work to a colleague. Don't l
    | New API or feature | The code someone writes to use it. |
    | Anything else | A small table, diagram, or HTML comparison. |
 
-4. **Context the diff can't show:** trade-offs, migrations, what you tried that didn't work, what's left to do.
-5. **What CI doesn't show:** in plain sentences, note any check that failed, checks you ran locally that CI doesn't run, manual checks (real device, real project, browser), and what remains unverified. Don't restate green CI checks the reviewer already sees unless the repo's PR template asks for them.
-6. **ELI5:** two or three plain sentences someone outside the project would follow, in `<details><summary>ELI5</summary> … </details>` at the end.
+4. **Context the diff can't show:** trade-offs, migrations, what you tried that didn't work, what's left to do. For structural or multi-file changes, include one compact `diff`-formatted call-tree, component-tree, file-layout, or state-flow sketch (`show-me` style) so a reviewer grasps the new shape before reading hunks.
+5. **Judgment calls (optional — omit on mechanical fixes/refactors):** when the PR settled taste, product, UX, or behavior defaults the user's request and repo conventions left open, add a `### Judgment calls` heading with at most 3 bullets, most likely to be overruled first, using this exact bullet shape (parsed by PR merge cards):
+   - `- **<what you picked>** (vs <main alternative>) — <short why>`
+   - Prefix with `[D<n>]` when tied to a Desk `decisions.md` entry, and note `(not weighed)` if caught in post-build review rather than weighed upfront. Skip the section completely if there were no real judgment calls.
+6. **What CI doesn't show:** in plain sentences, note any check that failed, checks you ran locally that CI doesn't run, manual checks (real device, real project, browser), and what remains unverified. Don't restate green CI checks the reviewer already sees unless the repo's PR template asks for them.
+7. **ELI5:** two or three plain sentences someone outside the project would follow, in `<details><summary>ELI5</summary> … </details>` at the end.
 
 Keep prose short. Never spend it on file lists, commit lists, or restating the diff. Snippets and captured output are evidence, not prose.
 

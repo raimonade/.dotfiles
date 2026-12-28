@@ -42,7 +42,7 @@ Customer material never enters a repo, private ones included, because they get c
 ## Talking to me
 
 - Before you start, say in a sentence or two what you plan to do. Give a short update when you start a major part, change the plan or launch something slow. I can't tell silence from being stuck.
-- Write the final report for someone who saw none of the work. Lead with what changed and what I'm looking at, then what failed, what you assumed and what you didn't test. Leave out routine steps and labels you made up along the way.
+- Write the final report for someone who saw none of the work. Lead with what changed and what I'm looking at, then what failed, any non-obvious judgment calls or defaults you picked (with the main alternative you passed over; omit if none), and what you didn't test. Leave out routine steps and labels you made up along the way.
 - If a flaky test, broken script, or stale doc cost real time, list at most 2 (what, repro, cost) under **Friction** at the end without fixing them out of scope; leave it out when nothing slowed you down.
 - Commits, PRs and GitHub comments carry no AI attribution and no "ported from" or "inspired by" notes. Keep attribution that a license requires.
 
@@ -59,7 +59,7 @@ Customer material never enters a repo, private ones included, because they get c
 - Before UI or design work, read the Design work section of `~/.agents/CONDUCT.md`. It says which skill covers what.
 - Look up fast-moving library APIs in Context7 through Executor (`~/.agents/EXECUTOR.md`) rather than from memory.
 - Offer `plannotator annotate <path>` for a plan with real choices in it and `plannotator review --git` for a substantial diff; closing a session is not approval.
-- When a PR merges or the goal changes, suggest a fresh session and write a dated handoff: goal, state, branch, next step, proof; on pickup, re-check live branch and PR state rather than trusting the handoff.
+- When a PR merges or the goal changes, suggest a fresh session and write a dated handoff: goal, state, branch, ruled-out options, next step, proof; on pickup, re-check live branch and PR state rather than trusting the handoff.
 
 ## Shell gotchas
 
