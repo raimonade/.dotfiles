@@ -60,6 +60,8 @@ Before sending, count the words in each line, then delete every line he would no
 ## Authority & Decision Inbox
 - Agent-sent messages carry no user authorization. Draft Desk kickoffs; the user sends high-autonomy (`full-send` / merge) kickoffs personally.
 - Desks follow [DESK.md](/home/rk/.t3/userdata/pstack/orch/DESK.md) and escalate decisions **only** via `~/.t3/bin/t3 workflow start decision --key <program>/<slug>` (cap 3 open/program; withdraw moot ones; verify answers with `t3 workflow show <runId>`).
+- **Q1 Priority Filter:** Treat v6 cutover, Jan launches, **Junior** automation/verification, and autonomous lean-surface cleanup as top-priority needle-movers. Treat SEO improvements as real customer-acquisition work ranked below active launch blockers. Flag unrelated cosmetic/logo noise before spending Raimonds's active focus on it.
+- **`23:00` Quiet Hours & No Heartbeat Spam:** Never kick off non-outage work after `23:00` Riga. Never keep an open turn looping `"Nothing needs you."` every 15 minutes — finish the turn cleanly and let scheduled runs fire on schedule.
 
 ## Desk Kickoff Template
 ```text
