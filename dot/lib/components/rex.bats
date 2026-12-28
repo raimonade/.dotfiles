@@ -178,3 +178,33 @@ make_app() {
     run component_rex_check
     [[ "$output" != *"MACOS CODE"* ]]
 }
+
+@test "first run opens Rex and waits for its CLI" {
+    __can_prompt() { return 0; }
+    __rex_cli() { [[ -f "${DOT_TEST_TMP}/cli" ]]; }
+    open() { echo "$*" > "${DOT_TEST_TMP}/opened"; touch "${DOT_TEST_TMP}/cli"; }
+    run __launch_rex_for_first_run
+    [ "$status" -eq 0 ]
+    [ "$(cat "${DOT_TEST_TMP}/opened")" = "-g -b com.superlogical.rex" ]
+}
+
+@test "first run leaves Rex alone when the CLI is already there" {
+    __rex_cli() { return 0; }
+    open() { touch "${DOT_TEST_TMP}/opened"; }
+    run __launch_rex_for_first_run
+    [ "$status" -eq 0 ]
+    [ ! -e "${DOT_TEST_TMP}/opened" ]
+}
+
+@test "agent setup keeps the repo's copy of the Rex skill" {
+    HOME_DIR="${DOT_TEST_TMP}/repo-home"
+    local skill="${HOME_DIR}/.agents/skills/rex/SKILL.md"
+    mkdir -p "$(dirname "$skill")"
+    echo "ours" > "$skill"
+    fake_rex() { echo "upstream" > "${HOME_DIR}/.agents/skills/rex/SKILL.md"; touch "${DOT_TEST_TMP}/setup-ran"; }
+    __rex_cli() { echo fake_rex; }
+    run __setup_rex_agents
+    [ "$status" -eq 0 ]
+    [ -e "${DOT_TEST_TMP}/setup-ran" ]
+    [ "$(cat "$skill")" = "ours" ]
+}

@@ -16,6 +16,7 @@ REX_APPCAST_BASE_URL="https://blob.superlogical.com/public/rex-app"
 REX_APPCAST_CHANNEL="preview"
 REX_TEAM_ID="AG92C3PT77"
 REX_BUNDLED_CLI="${HOME}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+REX_FIRST_RUN_TIMEOUT_SECONDS=60
 # Rex app settings (fonts, keyboard, tabs) live in macOS defaults, not init.lua.
 REX_DEFAULTS_DOMAIN="$REX_BUNDLE_ID"
 REX_APP_SETTINGS_FILE="${HOME_DIR}/.config/rex/macos-defaults.conf"
@@ -39,6 +40,7 @@ component_rex_install() {
         __update_rex_app || return 1
         __apply_rex_app_settings
         __install_rex_lua_rocks || true
+        __launch_rex_for_first_run || true
     fi
     local status=0
     __try "Rex config reload" __reload_rex_config || status=1
@@ -309,6 +311,25 @@ __update_rex_app() {
     fi
 }
 
+# Rex installs its server and CLI the first time the app runs, and the steps
+# after this need them. Open it once on a new Mac and wait for the CLI.
+__launch_rex_for_first_run() {
+    __rex_cli >/dev/null && return 0
+    __can_prompt || return 0
+    __print_info "Opening Rex once so it installs its server and CLI..."
+    if ! open -g -b "$REX_BUNDLE_ID"; then
+        __print_warning "Could not open Rex"
+        return 1
+    fi
+    local waited
+    for (( waited = 0; waited < REX_FIRST_RUN_TIMEOUT_SECONDS; waited++ )); do
+        __rex_cli >/dev/null && return 0
+        sleep 1
+    done
+    __print_warning "Rex has not installed its CLI after ${REX_FIRST_RUN_TIMEOUT_SECONDS}s; finish its setup, then run: ${SCRIPT_NAME} init --only rex"
+    return 1
+}
+
 # Validate the stowed config and, when a server is running, reload it.
 __reload_rex_config() {
     local rex_bin
@@ -415,13 +436,23 @@ __setup_rex_terminfo() {
     fi
 }
 
-# Rex agent skill + hooks. The shared skill (~/.agents/skills/rex) is tracked
-# in home/.agents/skills/rex; setup refreshes it through the stow symlink and
-# adds hooks to Claude Code / Codex settings.
+# Rex agent skill + hooks (Claude Code / Codex settings). setup also rewrites
+# the shared skill through the stow symlink, dropping our front matter
+# (disable-model-invocation) and leaving the repo dirty, which blocks the pull in
+# `dot update`. The skill only points at the CLI's own guide, so keep our copy.
 __setup_rex_agents() {
-    local rex_cli
+    local rex_cli skill="${HOME_DIR}/.agents/skills/rex/SKILL.md" tracked_skill="" status=0
     rex_cli="$(__rex_cli)" || return 0
-    if "$rex_cli" skill setup >/dev/null; then
+    if [[ -f "$skill" ]]; then
+        tracked_skill="$(mktemp)" || return 1
+        cp "$skill" "$tracked_skill"
+    fi
+    "$rex_cli" skill setup >/dev/null || status=$?
+    if [[ -n "$tracked_skill" ]]; then
+        cat "$tracked_skill" > "$skill"
+        rm -f "$tracked_skill"
+    fi
+    if [[ $status -eq 0 ]]; then
         __print_success "Rex agent skill and hooks are set up"
     else
         __print_warning "rex skill setup failed; run it by hand to see why"
