@@ -24,7 +24,7 @@ Personal defaults; a local repo `AGENTS.md` wins. On demand: `~/.agents/POLICY.m
 - Repo conventions win over these preferences. In new code I prefer expected failures as typed return values rather than throws, input parsed into domain types at the edge, tagged unions over boolean flags, and tests through public interfaces rather than internal mocks.
 - Mark a deliberate shortcut with its limit and upgrade path: `// shortcut: global lock; per-account locks if throughput matters`.
 - Finish the whole task. If something is blocked, continue with everything that doesn't depend on it. When background work ends, read its output and carry on.
-- Avoid tiny single-fix PRs, especially on big work stretches (audits, cleanups, bug sweeps, refactors): batch related verified commits onto cohesive medium domain branches, test and review thoroughly on the branch first, and open a small number of clean PRs that fit smaller daytime review windows (09:00–17:00 EET). Keep risky migrations, production hotfixes, and CODEOWNERS-gated paths isolated from general cleanups.
+- **As few PRs as possible.** Put related work together on one feature branch and open one PR for it. Before opening a PR, look for an open branch or PR of ours in the same area and add your commits there instead. Under about 200 changed lines is a sign the work belongs in another PR, not in its own. Split only for a risky migration, a production hotfix, a CODEOWNERS-gated path, or work that must ship on a different day. Test and review thoroughly on the branch, and aim for daytime review windows (09:00–17:00 EET).
 
 ## What needs my OK
 
@@ -57,7 +57,7 @@ Customer material never enters a repo, private ones included, because they get c
 
 ## Delegating
 
-- Keep coupled work (a red main, a migration, a design decision) with one owner. Parallel lanes pay off when tickets are independent: one worktree and branch each, no shared files.
+- Keep coupled work (a red main, a migration, a design decision) with one owner. Parallel lanes pay off when tickets are independent: one worktree and branch each, no shared files. Related lanes still land as one PR: they hand their commits to one feature branch.
 - Check a delegate's diff and test output yourself before accepting or merging it.
 - Claude agents hallucinate much more than Gemini models; have Gemini Neon (or another Gemini model) independently check non-trivial work (claims, diffs, and live evidence)—especially work produced by Claude agents—before accepting or calling it done.
 

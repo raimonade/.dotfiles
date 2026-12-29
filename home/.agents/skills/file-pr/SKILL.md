@@ -9,6 +9,7 @@ A reviewer should understand the change, see that it works, and be able to try i
 
 ## 1. Before filing
 
+- **Does this need its own PR?** Look for an open branch or PR of ours in the same area and add the commits there. Under about 200 changed lines is a sign it belongs in another PR. Exceptions: a risky migration, a production hotfix, a CODEOWNERS-gated path, or work that must ship on a different day.
 - Check whether a PR for this branch already exists. Review the diff locally against the base branch (usually `origin/main`) to confirm its contents match the goal.
 - **Autonomy:** for routine low-risk changes with green checks, open or update the PR directly without waiting for draft approval, unless the user asked to review the body first.
 - Check the title, description, quotes, and attachments for secrets and customer/private material before submission.
